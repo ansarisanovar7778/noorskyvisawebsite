@@ -1,0 +1,16 @@
+name = "noorskyvisawebsite"
+main = "worker.js"
+compatibility_date = "2026-11-30"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "noorsky-blog-db"
+database_id = "f018fc32-446e-4c91-a5ac-6ba9d8010a5e"
+
+[ai]
+binding = "AI"
