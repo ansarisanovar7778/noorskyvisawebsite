@@ -16,48 +16,43 @@ if(path==='/blog'||path==='/blog/'){const q=(u.searchParams.get('q')||'').slice(
 if(path.startsWith('/blog/')){const p=await env.DB.prepare('SELECT * FROM posts WHERE slug=? AND published=1').bind(path.slice(6)).first();if(!p)return new Response('Article not found',{status:404});return page(p.title,`<article><small>${esc(p.category)} · ${esc(p.updated.slice(0,10))}</small><h1>${esc(p.title)}</h1><p class="body">${esc(p.body)}</p>${/^https:\/\//i.test(p.source)?`<p><a href="${esc(p.source)}" rel="noopener noreferrer">Official source</a></p>`:''}<p><a href="https://wa.me/919227177735">Ask NoorSky on WhatsApp</a></p></article>`)}
 return env.ASSETS.fetch(req)}catch(e){return new Response('Service unavailable. Check Cloudflare bindings and database setup.',{status:503})}}};
 async function dailyVisaUpdate(env) {
-  const topics = [
-    ["USA", "USA tourist visa interview preparation", "https://travel.state.gov/"],
-    ["UK", "UK visitor visa document preparation", "https://www.gov.uk/standard-visitor"],
-    ["Canada", "Canada visitor visa application guidance", "https://www.canada.ca/"],
-    ["Schengen", "Schengen tourist visa document preparation", "https://home-affairs.ec.europa.eu/"],
-    ["Passport", "Indian passport application guidance", "https://www.passportindia.gov.in/"]
+  const sources = [
+    ["UK", "UK visitor visa updates", "https://www.gov.uk/standard-visitor", "https://www.gov.uk/standard-visitor"],
+    ["UK", "UK official visa fee updates", "https://www.gov.uk/government/publications/visa-regulations-revised-table", "https://www.gov.uk/government/publications/visa-regulations-revised-table"],
+    ["Canada", "Canada immigration news", "https://www.canada.ca/en/immigration-refugees-citizenship/news.html", "https://www.canada.ca/en/immigration-refugees-citizenship/news.html"],
+    ["Canada", "Canada official application fees", "https://ircc.canada.ca/english/information/fees/fees.asp", "https://ircc.canada.ca/english/information/fees/fees.asp"],
+    ["USA", "USA official visa fees", "https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html", "https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html"],
+    ["Schengen", "Schengen visa guidance", "https://home-affairs.ec.europa.eu/policies/schengen-borders-and-visa/visa-policy/applying-schengen-visa_en", "https://home-affairs.ec.europa.eu/policies/schengen-borders-and-visa/visa-policy/applying-schengen-visa_en"]
   ];
-
-  const day = Math.floor(Date.now() / 86400000);
-  const date = new Date().toISOString().slice(0, 10);
-  const [category, title, source] = topics[day % topics.length];
-  const slug = "daily-visa-guide-" + date;
-
-  const result = await env.AI.run(
-    "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-    {
-      messages: [
-        {
-          role: "system",
-          content: "Write a professional visa guidance article for Indian travellers for NoorSky Visa. Do not invent fees, current rules, news or processing times. Plain text only."
-        },
-        {
-          role: "user",
-          content: title
-        }
-      ],
-      max_tokens: 900
-    }
-  );
-
-  const body = String(result.response || "").trim();
-  if (!body) throw new Error("Empty AI draft");
-
-  await env.DB.prepare(
-    "INSERT INTO posts(slug,title,category,summary,body,source,published) VALUES(?,?,?,?,?,?,?) ON CONFLICT(slug) DO NOTHING"
-  ).bind(
-    slug,
-    title,
-    category,
-    "Practical visa guidance for Indian travellers.",
-    body,
-    source,
-    0
-  ).run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS source_checks (url TEXT PRIMARY KEY, hash TEXT NOT NULL)").run();
+  const date = new Date(Date.now()+19800000).toISOString().slice(0,10);
+  for (const [category,title,url,source] of sources) {
+    try {
+      const r = await fetch(url,{redirect:"error",signal:AbortSignal.timeout(20000)});
+      if (!r.ok || !r.headers.get("content-type")?.includes("text/html")) throw Error("Source unavailable");
+      let content = "";
+      const handler = {text(t){if(content.length<150000) content+=t.text;}};
+      await new HTMLRewriter().on("main",handler).transform(r).arrayBuffer();
+      content=content.replace(/\s+/g," ").trim();
+      if(content.length<300) throw Error("Source text unavailable");
+      const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(content));
+      const hash=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("");
+      const old=await env.DB.prepare("SELECT hash FROM source_checks WHERE url=?").bind(url).first();
+      if(old?.hash===hash) continue;
+      if(old){
+        const slug="official-source-"+hash.slice(0,24)+"-"+category.toLowerCase();
+        const body="The official information page has changed since our previous automated check. This does not necessarily mean visa rules or fees have changed. Visit the official source below for the latest applicable information, currency and fee conditions. Checked on "+date+". NoorSky Visa service fees are separate from government fees.";
+        await env.DB.prepare("INSERT INTO posts(slug,title,category,summary,body,source,published) VALUES(?,?,?,?,?,?,1) ON CONFLICT(slug) DO NOTHING").bind(slug,title+" — official page update",category,"Official source page change detected; confirm details directly.",body,source).run();
+      }
+      await env.DB.prepare("INSERT INTO source_checks(url,hash) VALUES(?,?) ON CONFLICT(url) DO UPDATE SET hash=excluded.hash").bind(url,hash).run();
+    } catch(e){console.error("Source check failed",url,String(e));}
+  }
+  const guides=[
+    ["USA","Preparing for a US visitor visa interview","https://travel.state.gov/","Review your application before the interview. Prepare to explain your actual travel purpose, planned stay and funding truthfully. Check the official instructions for your appointment."],
+    ["UK","Planning a UK visitor visa application","https://www.gov.uk/standard-visitor","Organise your travel plans and financial records. Make sure the information in your application matches your supporting documents. Check the official visitor guidance before applying."],
+    ["Canada","Preparing a Canada visitor visa application","https://www.canada.ca/","Keep your travel plans and supporting records organised. Explain your actual visit purpose and funding arrangements clearly. Consult the official immigration website for applicable requirements."],
+    ["Schengen","Preparing for a Schengen tourist trip","https://home-affairs.ec.europa.eu/","Plan a consistent itinerary and organise your accommodation and travel records. Consult the relevant consulate for the current checklist and fees."]
+  ];
+  const [category,title,source,body]=guides[Math.floor((Date.now()+19800000)/86400000)%guides.length];
+  await env.DB.prepare("INSERT INTO posts(slug,title,category,summary,body,source,published) VALUES(?,?,?,?,?,?,1) ON CONFLICT(slug) DO NOTHING").bind("daily-visa-guide-"+date,title,category,"General travel preparation guidance for Indian applicants.",body,source).run();
 }
