@@ -4,7 +4,7 @@ const page=(title,body)=>new Response(`<!doctype html><html lang="en"><meta char
 const cats=['USA','UK','Canada','Schengen','Dubai','Passport','Other'];
 const names=['Fresh Passport','Tatkaal Passport','Child Passport','Police Clearance (PCC)','Lost / Damaged'];
 function authorized(req,env){if(!env.ADMIN_PASSWORD)return false;const h=req.headers.get('Authorization')||'';try{return h.startsWith('Basic ')&&atob(h.slice(6))==='admin:'+env.ADMIN_PASSWORD}catch{return false}}
-export default {async fetch(req,env){const u=new URL(req.url),path=u.pathname;try{
+export default {async scheduled(event,env,ctx){ctx.waitUntil(dailyVisaUpdate(env));},async fetch(req,env){const u=new URL(req.url),path=u.pathname;try{
 if(path==='/admin'||path.startsWith('/admin/')){if(!authorized(req,env))return new Response('Admin login required',{status:401,headers:{'WWW-Authenticate':'Basic realm="NoorSky Admin", charset="UTF-8"','Cache-Control':'no-store'}});if(req.method==='POST'&&req.headers.get('Origin')!==u.origin)return new Response('Invalid origin',{status:403});
 if(path==='/admin/save'&&req.method==='POST'){const f=await req.formData();const slug=String(f.get('slug')||'').trim();const title=String(f.get('title')||'').trim(),body=String(f.get('body')||'').trim(),category=String(f.get('category')),summary=String(f.get('summary')||''),source=String(f.get('source')||'');if(!/^[a-z0-9-]{1,100}$/.test(slug)||!title||!body||!cats.includes(category)||title.length>200||body.length>30000||summary.length>500||(source&&!/^https:\/\//i.test(source)))return new Response('Invalid article fields',{status:400});await env.DB.prepare('INSERT INTO posts(slug,title,category,summary,body,source,published) VALUES(?,?,?,?,?,?,?) ON CONFLICT(slug) DO UPDATE SET title=excluded.title,category=excluded.category,summary=excluded.summary,body=excluded.body,source=excluded.source,published=excluded.published,updated=CURRENT_TIMESTAMP').bind(slug,title,category,summary,body,source,f.get('publish')==='yes'?1:0).run();return Response.redirect(u.origin+'/admin',303)}
 if(path==='/admin/price'&&req.method==='POST'){const f=await req.formData(),name=String(f.get('name')),price=String(f.get('price')||'');if(!names.includes(name)||!price||price.length>100)return new Response('Invalid price',{status:400});await env.DB.prepare('INSERT INTO prices VALUES(?,?) ON CONFLICT(name) DO UPDATE SET price=excluded.price').bind(name,price).run();return Response.redirect(u.origin+'/admin',303)}
@@ -15,3 +15,49 @@ if(path==='/api/prices')return json((await env.DB.prepare('SELECT * FROM prices'
 if(path==='/blog'||path==='/blog/'){const q=(u.searchParams.get('q')||'').slice(0,100),cat=u.searchParams.get('category')||'';const rows=(await env.DB.prepare('SELECT * FROM posts WHERE published=1 ORDER BY updated DESC').all()).results.filter(p=>(!cat||p.category===cat)&&(!q||(p.title+' '+p.summary).toLowerCase().includes(q.toLowerCase())));return page('Visa news and guides',`<h1>Visa news & travel updates</h1><form><input name="q" placeholder="Search articles" value="${esc(q)}"><select name="category"><option value="">All countries</option>${cats.map(c=>`<option ${cat===c?'selected':''}>${c}</option>`).join('')}</select><button>Search</button></form>${rows.map(p=>`<article><small>${esc(p.category)} · ${esc(p.updated.slice(0,10))}</small><h2><a href="/blog/${encodeURIComponent(p.slug)}">${esc(p.title)}</a></h2><p>${esc(p.summary)}</p></article>`).join('')||'<p>No articles found.</p>'}`)}
 if(path.startsWith('/blog/')){const p=await env.DB.prepare('SELECT * FROM posts WHERE slug=? AND published=1').bind(path.slice(6)).first();if(!p)return new Response('Article not found',{status:404});return page(p.title,`<article><small>${esc(p.category)} · ${esc(p.updated.slice(0,10))}</small><h1>${esc(p.title)}</h1><p class="body">${esc(p.body)}</p>${/^https:\/\//i.test(p.source)?`<p><a href="${esc(p.source)}" rel="noopener noreferrer">Official source</a></p>`:''}<p><a href="https://wa.me/919227177735">Ask NoorSky on WhatsApp</a></p></article>`)}
 return env.ASSETS.fetch(req)}catch(e){return new Response('Service unavailable. Check Cloudflare bindings and database setup.',{status:503})}}};
+async function dailyVisaUpdate(env) {
+  const topics = [
+    ["USA", "USA tourist visa interview preparation", "https://travel.state.gov/"],
+    ["UK", "UK visitor visa document preparation", "https://www.gov.uk/standard-visitor"],
+    ["Canada", "Canada visitor visa application guidance", "https://www.canada.ca/"],
+    ["Schengen", "Schengen tourist visa document preparation", "https://home-affairs.ec.europa.eu/"],
+    ["Passport", "Indian passport application guidance", "https://www.passportindia.gov.in/"]
+  ];
+
+  const day = Math.floor(Date.now() / 86400000);
+  const date = new Date().toISOString().slice(0, 10);
+  const [category, title, source] = topics[day % topics.length];
+  const slug = "daily-visa-guide-" + date;
+
+  const result = await env.AI.run(
+    "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    {
+      messages: [
+        {
+          role: "system",
+          content: "Write a professional visa guidance article for Indian travellers for NoorSky Visa. Do not invent fees, current rules, news or processing times. Plain text only."
+        },
+        {
+          role: "user",
+          content: title
+        }
+      ],
+      max_tokens: 900
+    }
+  );
+
+  const body = String(result.response || "").trim();
+  if (!body) throw new Error("Empty AI draft");
+
+  await env.DB.prepare(
+    "INSERT INTO posts(slug,title,category,summary,body,source,published) VALUES(?,?,?,?,?,?,?) ON CONFLICT(slug) DO NOTHING"
+  ).bind(
+    slug,
+    title,
+    category,
+    "Practical visa guidance for Indian travellers.",
+    body,
+    source,
+    0
+  ).run();
+}
