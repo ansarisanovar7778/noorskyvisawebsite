@@ -9,6 +9,14 @@ const cats=['USA','UK','Canada','Schengen','Dubai','Passport','Other'];
 const names=['Fresh Passport','Tatkaal Passport','Child Passport','Police Clearance (PCC)','Lost / Damaged'];
 function authorized(req,env){if(!env.ADMIN_PASSWORD)return false;const h=req.headers.get('Authorization')||'';try{return h.startsWith('Basic ')&&atob(h.slice(6))==='admin:'+env.ADMIN_PASSWORD}catch{return false}}
 export default {async scheduled(event,env,ctx){ctx.waitUntil(runDaily(env));},async fetch(req,env){const u=new URL(req.url),path=u.pathname;try{
+if(path==='/robots.txt')return new Response('User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: https://noorskyvisa.in/sitemap.xml\n',{headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public, max-age=300'}});
+if(path==='/sitemap.xml'){
+ const base='https://noorskyvisa.in';
+ const {results}=await env.DB.prepare('SELECT slug, updated FROM posts WHERE published=1 ORDER BY updated DESC').all();
+ const urls=['/','/blog','/visa-updates'].map(path=>`<url><loc>${base}${path}</loc></url>`);
+ for(const p of results){if(!/^[a-z0-9-]{1,100}$/.test(p.slug))continue;const date=String(p.updated||'').slice(0,10);urls.push(`<url><loc>${base}/blog/${encodeURIComponent(p.slug)}</loc>${/^\d{4}-\d{2}-\d{2}$/.test(date)?`<lastmod>${date}</lastmod>`:''}</url>`);}
+ return new Response('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.join('\n')+'\n</urlset>',{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=300'}});
+}
 if(path==='/admin'||path.startsWith('/admin/')){if(!authorized(req,env))return new Response('Admin login required',{status:401,headers:{'WWW-Authenticate':'Basic realm="NoorSky Admin", charset="UTF-8"','Cache-Control':'no-store'}});if(req.method==='POST'&&req.headers.get('Origin')!==u.origin)return new Response('Invalid origin',{status:403});
 if(path==='/admin/destinations')return await destinationAdmin(req,env,u);
 if(path==='/admin/refresh-visas'&&req.method==='POST'){await runDaily(env);return Response.redirect(u.origin+'/visa-updates',303)}
