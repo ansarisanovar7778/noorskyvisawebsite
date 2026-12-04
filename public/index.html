@@ -28,7 +28,7 @@
       "@id": "https://noorskyvisa.in/#business",
       "name": "NoorSky Visa",
       "url": "https://noorskyvisa.in/",
-      "logo": "https://noorskyvisa.in/noorsky-logo.png",
+      "logo": "https://noorskyvisa.in/noorsky-logo.webp",
       "telephone": "+919227177735",
       "email": "noorskyvisa@gmail.com",
       "sameAs": ["https://www.instagram.com/noorskyvisa.in/"],
@@ -118,7 +118,7 @@ header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid 
 .destinations{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.destination{height:205px;position:relative;border-radius:11px;overflow:hidden;color:white;background:#183b68}.destination img{width:100%;height:100%;object-fit:cover;transition:.35s}.destination:hover img{transform:scale(1.07)}.destination:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#071a34e8,transparent 75%)}.destText{position:absolute;z-index:2;bottom:15px;left:15px}.destText h3{font-size:21px;margin:0 0 3px}.destText p{font-size:10px;margin:0;color:#e5ebf4}.flag{font-family:Arial,sans-serif;margin-right:6px}
 .checkWrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:22px;align-items:start}.checkIntro{background:var(--navy);color:#fff;border-radius:13px;padding:25px}.checkIntro h3{font-size:25px;margin:0 0 9px}.checkIntro p{font-size:12px;color:#d5deeb;line-height:1.8}.checkPanel{border:1px solid var(--line);border-radius:13px;padding:23px;background:white}.checkPanel h3{font-size:21px;color:var(--navy);margin:0 0 14px}.checkList{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}.checkItem{display:flex;gap:9px;align-items:flex-start;background:#f7f9fc;padding:10px;border-radius:7px;font-size:12px;color:#394a60}.checkItem input{accent-color:var(--navy);margin-top:2px}.checkActions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
 .passports{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.passport{border:1px solid var(--line);padding:18px;border-radius:10px;background:#fff}.passport h3{font-size:16px;color:var(--navy);margin:0 0 7px}.passport p{font-size:11px;color:var(--muted);line-height:1.6;min-height:52px}.passport b{font-size:11px;color:var(--blue)}
-.why{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}.whyImg{height:380px;border-radius:14px;background:url("https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=800&q=65") center/cover}.whyList{display:grid;gap:18px}.whyItem{display:flex;gap:12px}.check{width:32px;height:32px;flex:0 0 32px;border-radius:50%;display:grid;place-items:center;background:#edf2f8;color:var(--navy);font-weight:900}.whyItem h3{font:800 14px "DM Sans";color:var(--navy);margin:0 0 5px}.whyItem p{font-size:12px;color:var(--muted);line-height:1.7;margin:0}
+.why{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}.whyImg{height:380px;border-radius:14px;background:url("https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=720&q=50") center/cover}.whyList{display:grid;gap:18px}.whyItem{display:flex;gap:12px}.check{width:32px;height:32px;flex:0 0 32px;border-radius:50%;display:grid;place-items:center;background:#edf2f8;color:var(--navy);font-weight:900}.whyItem h3{font:800 14px "DM Sans";color:var(--navy);margin:0 0 5px}.whyItem p{font-size:12px;color:var(--muted);line-height:1.7;margin:0}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}.step{padding:20px;border-top:2px solid var(--blue);background:white}.step b{font:600 27px "Playfair Display";color:#aab5c4}.step h3{font-size:17px;color:var(--navy);margin:8px 0}.step p{font-size:11px;color:var(--muted);line-height:1.7}
 .faq{max-width:850px;margin:auto}.faq details{padding:16px 18px;border:1px solid var(--line);border-radius:8px;background:#fff;margin:9px 0}.faq summary{cursor:pointer;font-size:12px;font-weight:800;color:var(--navy)}.faq details p{font-size:12px;color:var(--muted);line-height:1.7}
 .cta{background:var(--navy);border-radius:14px;padding:37px;color:white;display:flex;align-items:center;justify-content:space-between;gap:20px}.cta h2{font-size:29px;margin:0 0 7px}.cta p{font-size:12px;color:#d6e0ed;margin:0}
@@ -211,10 +211,20 @@ footer :focus-visible,.hero :focus-visible{outline-color:#fff}
 #nsVisaPopup .nsOfferRow{padding-right:20px}
 @media(max-width:900px){.navlinks a{min-height:44px;display:flex;align-items:center}}
 @media(prefers-reduced-motion:reduce){.tickerTrack{animation:none!important}}
+</style><style>
+/* Lightweight motion; keep main content visible immediately. */
+.hero{background:#061b49;isolation:isolate}
+.hero::before{inset:0;width:100%;height:100%;mask-image:none;-webkit-mask-image:none;opacity:1;background:linear-gradient(105deg,rgba(5,22,50,.95),rgba(8,35,76,.82) 55%,rgba(8,34,72,.58)),url('/noorsky-visa-hero-wallpaper.webp') center/cover no-repeat;animation:nsWallpaper 18s ease-in-out infinite alternate;transform-origin:center;pointer-events:none}
+@keyframes nsWallpaper{from{transform:scale(1)}to{transform:scale(1.07)}}
+.hero::after{animation:none}.floatWA{animation:nsWaMotion 6s ease-in-out infinite}
+@keyframes nsWaMotion{0%,85%,100%{transform:scale(1)}92%{transform:scale(1.09)}}
+#nsVisaPopup:not([hidden]){animation:nsPopupIn .35s ease-out both}
+@keyframes nsPopupIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.hero::before,.floatWA,#nsVisaPopup{animation:none!important}}
 </style></head>
 <body>
 <div class="topbar"><div class="container topinner"><span>Visa guidance · Passport assistance · Travel support</span><span>Surat, Gujarat &nbsp; | &nbsp; <a href="mailto:noorskyvisa@gmail.com">noorskyvisa@gmail.com</a> &nbsp; | &nbsp; <a href="tel:+919227177735">+91 92271 77735</a> &nbsp; | &nbsp; <span>Additional: +91 81603 80337</span></span></div></div>
-<header><div class="container nav"><a class="brand" href="#home"><img src="noorsky-logo.png" alt="NoorSky Visa logo" width="58" height="58" decoding="async"></a><nav class="navlinks" id="navlinks"><a href="#home">Home</a><a href="#services">Visa Services</a><a href="#destinations">Countries</a><a href="#checklist">Checklist</a><a href="#passport">Passport</a><a href="#about">About</a><a href="/blog">Blog</a><a href="#contact">Contact</a><a class="instagram-link" href="https://www.instagram.com/noorskyvisa.in/" target="_blank" rel="noopener noreferrer" aria-label="Follow NoorSky Visa on Instagram"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.9" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a></nav><a class="btn" href="#contact">Free consultation ↗</a><button class="menu" id="menu" aria-label="Open menu" aria-controls="navlinks" aria-expanded="false">☰</button></div></header>
+<header><div class="container nav"><a class="brand" href="#home"><img src="noorsky-logo.webp" alt="NoorSky Visa logo" width="58" height="58" decoding="async"></a><nav class="navlinks" id="navlinks"><a href="#home">Home</a><a href="#services">Visa Services</a><a href="#destinations">Countries</a><a href="#checklist">Checklist</a><a href="#passport">Passport</a><a href="#about">About</a><a href="/blog">Blog</a><a href="#contact">Contact</a><a class="instagram-link" href="https://www.instagram.com/noorskyvisa.in/" target="_blank" rel="noopener noreferrer" aria-label="Follow NoorSky Visa on Instagram"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.9" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a></nav><a class="btn" href="#contact">Free consultation ↗</a><button class="menu" id="menu" aria-label="Open menu" aria-controls="navlinks" aria-expanded="false">☰</button></div></header>
 <main>
 <div class="countryTicker" aria-label="Visa destinations — select a country to enquire"><div class="tickerTrack" id="countryTickerTrack"></div></div>
 <section class="hero" id="home"><div class="container heroGrid"><div><div class="eyebrow">Your journey starts with the right guidance</div><h1>Welcome to<br><em>NoorSky Visa</em></h1><h2 class="hero-tagline">Your Visa Journey, Our Expert Guidance.</h2><p>NoorSky Visa is an independent visa consultant in Surat, Gujarat, offering USA, UK, Canada and Schengen tourist visa guidance, business and family visit visa assistance, passport support and travel services.</p><div class="actions"><a class="btn gold" href="#contact">Start your enquiry ↗</a><a class="btn ghost" style="color:white;border-color:#ffffff80" href="#services">Explore services</a></div><div class="ticks"><span>Personalised guidance</span><span>Document support</span><span>Surat, India</span></div></div>
@@ -252,25 +262,25 @@ footer :focus-visible,.hero :focus-visible{outline-color:#fff}
 <script>
 const WA="919227177735";
 const countries=[
-["USA","🇺🇸","Statue of Liberty","https://images.unsplash.com/photo-1494522358652-f30e61a60313?auto=format&fit=crop&w=640&q=65"],
-["UK","🇬🇧","Big Ben & London","https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=640&q=65"],
-["Canada","🇨🇦","Canadian Rockies","https://images.unsplash.com/photo-1503614472-8c93d56cd938?auto=format&fit=crop&w=640&q=65"],
-["Ireland","🇮🇪","Cliffs of Moher","https://images.unsplash.com/photo-1564959130747-897fb406b9af?auto=format&fit=crop&w=640&q=65"],
-["Dubai · UAE","🇦🇪","Burj Khalifa","https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=640&q=65"],
-["France","🇫🇷","Eiffel Tower","https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=640&q=65"],
-["Germany","🇩🇪","Brandenburg Gate","https://images.unsplash.com/photo-1560969184-10fe8719e047?auto=format&fit=crop&w=640&q=65"],
-["Switzerland","🇨🇭","Swiss Alps","https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=640&q=65"],
-["Spain","🇪🇸","Barcelona","https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=640&q=65"],
-["Italy","🇮🇹","Colosseum","https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=640&q=65"],
-["Netherlands","🇳🇱","Amsterdam Canals","https://images.unsplash.com/photo-1512470876302-972faa2aa9a4?auto=format&fit=crop&w=640&q=65"],
-["Greece","🇬🇷","Santorini","https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=640&q=65"],
-["Austria","🇦🇹","Vienna","https://images.unsplash.com/photo-1516550893923-42d28e5677af?auto=format&fit=crop&w=640&q=65"],
-["Belgium","🇧🇪","Brussels","https://images.unsplash.com/photo-1491557345352-5929e343eb89?auto=format&fit=crop&w=640&q=65"],
-["Portugal","🇵🇹","Lisbon","https://images.unsplash.com/photo-1555881400-74d7acaacd8b?auto=format&fit=crop&w=640&q=65"],
-["Sweden","🇸🇪","Stockholm","https://images.unsplash.com/photo-1509356843151-3e7d96241e11?auto=format&fit=crop&w=640&q=65"],
-["Norway","🇳🇴","Norwegian Fjords","https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=640&q=65"],
-["Finland","🇫🇮","Helsinki","https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=640&q=65"],
-["Denmark","🇩🇰","Copenhagen","https://images.unsplash.com/photo-1513622470522-26c3c8a854bc?auto=format&fit=crop&w=640&q=65"]
+["USA","🇺🇸","Statue of Liberty","https://images.unsplash.com/photo-1494522358652-f30e61a60313?auto=format&fit=crop&w=480&q=48"],
+["UK","🇬🇧","Big Ben & London","https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=480&q=48"],
+["Canada","🇨🇦","Canadian Rockies","https://images.unsplash.com/photo-1503614472-8c93d56cd938?auto=format&fit=crop&w=480&q=48"],
+["Ireland","🇮🇪","Cliffs of Moher","https://images.unsplash.com/photo-1564959130747-897fb406b9af?auto=format&fit=crop&w=480&q=48"],
+["Dubai · UAE","🇦🇪","Burj Khalifa","https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=480&q=48"],
+["France","🇫🇷","Eiffel Tower","https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=480&q=48"],
+["Germany","🇩🇪","Brandenburg Gate","https://images.unsplash.com/photo-1560969184-10fe8719e047?auto=format&fit=crop&w=480&q=48"],
+["Switzerland","🇨🇭","Swiss Alps","https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=480&q=48"],
+["Spain","🇪🇸","Barcelona","https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=480&q=48"],
+["Italy","🇮🇹","Colosseum","https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=480&q=48"],
+["Netherlands","🇳🇱","Amsterdam Canals","https://images.unsplash.com/photo-1512470876302-972faa2aa9a4?auto=format&fit=crop&w=480&q=48"],
+["Greece","🇬🇷","Santorini","https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=480&q=48"],
+["Austria","🇦🇹","Vienna","https://images.unsplash.com/photo-1516550893923-42d28e5677af?auto=format&fit=crop&w=480&q=48"],
+["Belgium","🇧🇪","Brussels","https://images.unsplash.com/photo-1491557345352-5929e343eb89?auto=format&fit=crop&w=480&q=48"],
+["Portugal","🇵🇹","Lisbon","https://images.unsplash.com/photo-1555881400-74d7acaacd8b?auto=format&fit=crop&w=480&q=48"],
+["Sweden","🇸🇪","Stockholm","https://images.unsplash.com/photo-1509356843151-3e7d96241e11?auto=format&fit=crop&w=480&q=48"],
+["Norway","🇳🇴","Norwegian Fjords","https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=480&q=48"],
+["Finland","🇫🇮","Helsinki","https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=480&q=48"],
+["Denmark","🇩🇰","Copenhagen","https://images.unsplash.com/photo-1513622470522-26c3c8a854bc?auto=format&fit=crop&w=480&q=48"]
 ];
 
 // Populate a seamless, clickable flag marquee from the existing destination list.
@@ -294,7 +304,7 @@ if(tickerTrack){
   tickerTrack.append(makeGroup(false),makeGroup(true));
 }
 const destinationGrid=document.getElementById("destinationGrid"),leadDest=document.getElementById("leadDestination"),checkCountry=document.getElementById("checkCountry");
-const featured=[['USA','us',24999,'https://images.unsplash.com/photo-1485871981521-5b1fd3805eee?w=640&fit=crop&auto=format&q=65'],['UK','gb',24999,countries[1][3]],['France','fr',18999,countries[5][3]],['Switzerland','ch',18999,'https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?w=640&fit=crop&auto=format&q=65'],['Dubai · UAE','ae',8499,countries[4][3]],['Thailand','th',99,'https://images.unsplash.com/photo-1528181304800-259b08848526?w=640&fit=crop&auto=format&q=65'],['Hong Kong','hk',99,'https://images.unsplash.com/photo-1532452119098-a3650b3c46d3?w=640&fit=crop&auto=format&q=65'],['Vietnam','vn',4999,'https://images.unsplash.com/photo-1528127269322-539801943592?w=640&fit=crop&auto=format&q=65'],['Indonesia','id',4499,'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=640&fit=crop&auto=format&q=65']];
+const featured=[['USA','us',24999,'https://images.unsplash.com/photo-1485871981521-5b1fd3805eee?w=480&fit=crop&auto=format&q=48'],['UK','gb',24999,countries[1][3]],['France','fr',18999,countries[5][3]],['Switzerland','ch',18999,'https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?w=480&fit=crop&auto=format&q=48'],['Dubai · UAE','ae',8499,countries[4][3]],['Thailand','th',99,'https://images.unsplash.com/photo-1528181304800-259b08848526?w=480&fit=crop&auto=format&q=48'],['Hong Kong','hk',99,'https://images.unsplash.com/photo-1532452119098-a3650b3c46d3?w=480&fit=crop&auto=format&q=48'],['Vietnam','vn',4999,'https://images.unsplash.com/photo-1528127269322-539801943592?w=480&fit=crop&auto=format&q=48'],['Indonesia','id',4499,'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=480&fit=crop&auto=format&q=48']];
 const extraCountries='Canada:ca|Ireland:ie|Germany:de|Spain:es|Italy:it|Netherlands:nl|Greece:gr|Austria:at|Belgium:be|Portugal:pt|Sweden:se|Norway:no|Finland:fi|Denmark:dk|Australia:au|New Zealand:nz|Japan:jp|South Korea:kr|Singapore:sg|Malaysia:my|China:cn|Taiwan:tw|Philippines:ph|Cambodia:kh|Laos:la|Myanmar:mm|Sri Lanka:lk|Nepal:np|Bhutan:bt|Maldives:mv|Bangladesh:bd|Saudi Arabia:sa|Qatar:qa|Oman:om|Bahrain:bh|Kuwait:kw|Jordan:jo|Israel:il|Türkiye:tr|Georgia:ge|Armenia:am|Azerbaijan:az|Kazakhstan:kz|Uzbekistan:uz|Kyrgyzstan:kg|Tajikistan:tj|Mongolia:mn|Egypt:eg|Morocco:ma|Tunisia:tn|South Africa:za|Kenya:ke|Tanzania:tz|Uganda:ug|Rwanda:rw|Ethiopia:et|Mauritius:mu|Seychelles:sc|Madagascar:mg|Zimbabwe:zw|Zambia:zm|Botswana:bw|Namibia:na|Nigeria:ng|Ghana:gh|Senegal:sn|Mexico:mx|Brazil:br|Argentina:ar|Chile:cl|Peru:pe|Colombia:co|Costa Rica:cr|Panama:pa|Barbados:bb|Jamaica:jm|Bahamas:bs|Croatia:hr|Czechia:cz|Poland:pl|Hungary:hu|Slovakia:sk|Slovenia:si|Romania:ro|Bulgaria:bg|Estonia:ee|Latvia:lv|Lithuania:lt|Iceland:is|Malta:mt|Cyprus:cy|Luxembourg:lu|Serbia:rs|Albania:al|Montenegro:me|Bosnia and Herzegovina:ba|North Macedonia:mk|Ukraine:ua|Moldova:md|Russia:ru|Fiji:fj'.split('|').map(x=>x.split(':'));
 const catalog=[...featured,...extraCountries];
 catalog.forEach(c=>{const o=document.createElement('option');o.value=c[0];o.textContent=c[0];leadDest.append(o);checkCountry.append(o.cloneNode(true))});
