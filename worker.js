@@ -23,7 +23,8 @@ export default {async scheduled(event,env,ctx){ctx.waitUntil(runDaily(env));},as
 const visa=visaSeo.find(d=>path==='/'+d[0]+'-visa'||path==='/'+d[0]+'-visa/');if(visa){if(path.endsWith('/'))return Response.redirect('https://noorskyvisa.in/'+visa[0]+'-visa',301);return visaSeoPage(visa);}
 if(path.startsWith('/blog-photo/'))return await landmarkPhoto(path.split('/').pop(),env,false);
  if(path.startsWith('/blog-photo-credit/'))return await landmarkPhoto(path.split('/').pop(),env,true);
- if(path.startsWith('/blog-images/'))return artResponse(path);
+ if(path.startsWith('/blog-images/') && path.endsWith('.webp'))return env.ASSETS.fetch(req);
+if(path.startsWith('/blog-images/'))return artResponse(path);
 if(path==='/robots.txt')return new Response('User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: https://noorskyvisa.in/sitemap.xml\n',{headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public, max-age=300'}});
 if(path==='/sitemap.xml'){
  const base='https://noorskyvisa.in';
