@@ -160,5 +160,41 @@ if('serviceWorker' in navigator){
 navigator.serviceWorker.register('/app/sw.js').catch(()=>{});
 }
 </script>
+<button id="installApp" style="position:fixed;right:15px;bottom:85px;z-index:100;background:#071b3d;color:white;padding:14px 20px;border:0;border-radius:30px;box-shadow:0 4px 15px #0003;cursor:pointer;">
+⬇ Install App
+</button>
+
+<script>
+let installPrompt = null;
+const installButton = document.getElementById("installApp");
+
+if (window.matchMedia("(display-mode: standalone)").matches || navigator.standalone) {
+  installButton.hidden = true;
+}
+
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  installPrompt = event;
+});
+
+installButton.addEventListener("click", async () => {
+  if (installPrompt) {
+    await installPrompt.prompt();
+    const result = await installPrompt.userChoice;
+    if (result.outcome === "accepted") {
+      installButton.hidden = true;
+    }
+    installPrompt = null;
+  } else {
+    alert("Android: Open Chrome menu and select Install app or Add to Home screen. iPhone: Open Safari, tap Share and select Add to Home Screen.");
+  }
+});
+
+window.addEventListener("appinstalled", () => {
+  installButton.hidden = true;
+  installPrompt = null;
+});
+</script>
+
 </body>
 </html>
