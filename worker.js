@@ -20,7 +20,12 @@ const cats=['USA','UK','Canada','Schengen','Dubai','Switzerland','France','Passp
 const names=['Fresh Passport','Tatkaal Passport','Child Passport','Police Clearance (PCC)','Lost / Damaged'];
 function authorized(req,env){if(!env.ADMIN_PASSWORD)return false;const h=req.headers.get('Authorization')||'';try{return h.startsWith('Basic ')&&atob(h.slice(6))==='admin:'+env.ADMIN_PASSWORD}catch{return false}}
 export default {async scheduled(event,env,ctx){ctx.waitUntil(runDaily(env));},async fetch(req,env){const u=new URL(req.url),path=u.pathname;try{
-const visa=visaSeo.find(d=>path==='/'+d[0]+'-visa'||path==='/'+d[0]+'-visa/');if(visa){if(path.endsWith('/'))return Response.redirect('https://noorskyvisa.in/'+visa[0]+'-visa',301);return visaSeoPage(visa);}
+
+if (path.startsWith('/api/app/') || path === '/admin/app-clients') {
+  return await appClientHandler(req, env);
+}
+
+ const visa=visaSeo.find(d=>path==='/'+d[0]+'-visa'||path==='/'+d[0]+'-visa/');if(visa){if(path.endsWith('/'))return Response.redirect('https://noorskyvisa.in/'+visa[0]+'-visa',301);return visaSeoPage(visa);}
 if(path.startsWith('/blog-photo/'))return await landmarkPhoto(path.split('/').pop(),env,false);
  if(path.startsWith('/blog-photo-credit/'))return await landmarkPhoto(path.split('/').pop(),env,true);
  if(/^\/blog-images\/(usa|uk|canada|france|switzerland|dubai|schengen)\.webp$/.test(path))return env.ASSETS.fetch(req);
@@ -40,7 +45,7 @@ if(path==='/admin/refresh-visas'&&req.method==='POST'){await runDaily(env);retur
 if(path==='/admin/save'&&req.method==='POST'){const f=await req.formData();const slug=String(f.get('slug')||'').trim();const title=String(f.get('title')||'').trim(),body=String(f.get('body')||'').trim(),category=String(f.get('category')),summary=String(f.get('summary')||''),source=String(f.get('source')||'');if(!/^[a-z0-9-]{1,100}$/.test(slug)||!title||!body||!cats.includes(category)||title.length>200||body.length>30000||summary.length>500||(source&&!/^https:\/\//i.test(source)))return new Response('Invalid article fields',{status:400});await env.DB.prepare('INSERT INTO posts(slug,title,category,summary,body,source,published) VALUES(?,?,?,?,?,?,?) ON CONFLICT(slug) DO UPDATE SET title=excluded.title,category=excluded.category,summary=excluded.summary,body=excluded.body,source=excluded.source,published=excluded.published,updated=CURRENT_TIMESTAMP').bind(slug,title,category,summary,body,source,f.get('publish')==='yes'?1:0).run();return Response.redirect(u.origin+'/admin',303)}
 if(path==='/admin/price'&&req.method==='POST'){const f=await req.formData(),name=String(f.get('name')),price=String(f.get('price')||'');if(!names.includes(name)||!price||price.length>100)return new Response('Invalid price',{status:400});await env.DB.prepare('INSERT INTO prices VALUES(?,?) ON CONFLICT(name) DO UPDATE SET price=excluded.price').bind(name,price).run();return Response.redirect(u.origin+'/admin',303)}
 if(path==='/admin/ai'&&req.method==='POST'){const f=await req.formData(),topic=String(f.get('topic')||'').slice(0,300);const result=await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast',{messages:[{role:'system',content:'Draft a general visa guidance article for Indian travellers. Do not invent current rules, fees, eligibility or news. Mark facts requiring official verification. Write 1000–1500 words with ## headings, practical examples and FAQs. Plain text only.'},{role:'user',content:topic}],max_tokens:2600});return json({draft:result.response||''})}
-const {results:posts}=await env.DB.prepare('SELECT * FROM posts ORDER BY updated DESC').all();const p=posts.find(x=>x.slug===u.searchParams.get('edit'))||{};return page('Admin',`<h1>Mobile admin dashboard</h1><p><a href="/admin/destinations">Manage country prices and offers →</a></p><form method="post" action="/admin/refresh-visas"><button>Refresh visa sources now</button></form><p>Draft, review and publish articles. Verify all visa information before publishing.</p><form id="ai"><label>AI draft topic</label><input name="topic" required><button>Generate draft</button><p id="aiStatus"></p></form><form method="post" action="/admin/save"><h2>Article editor</h2><label>URL slug (lowercase, hyphens)</label><input name="slug" pattern="[a-z0-9-]+" required value="${esc(p.slug)}"><label>Title</label><input name="title" required value="${esc(p.title)}"><label>Category</label><select name="category">${cats.map(c=>`<option ${p.category===c?'selected':''}>${c}</option>`).join('')}</select><label>Short summary</label><textarea name="summary" maxlength="500">${esc(p.summary)}</textarea><label>Article text</label><textarea id="body" name="body" rows="12" required>${esc(p.body)}</textarea><label>Official source URL</label><input name="source" type="url" value="${esc(p.source)}"><label>Status</label><select name="publish"><option value="no">Draft / unpublish</option><option value="yes" ${p.published?'selected':''}>Publish</option></select><button>Save article</button></form><div class="panel"><h2>Manage articles</h2><a href="/admin">New article</a>${posts.map(p=>`<p><a href="/admin?edit=${encodeURIComponent(p.slug)}">${esc(p.title)}</a> — ${p.published?'Published':'Draft'}</p><form method="post" action="/admin/expand-guide"><input type="hidden" name="slug" value="${esc(p.slug)}"><button>Expand article with AI (review first)</button></form>`).join('')}</div><form method="post" action="/admin/price"><h2>Change passport service fee / offer</h2><select name="name">${names.map(n=>`<option>${esc(n)}</option>`).join('')}</select><input name="price" required placeholder="Service fee: ₹3,000 (offer)"><button>Update price</button></form><script>document.getElementById('ai').onsubmit=async e=>{e.preventDefault();const status=document.getElementById('aiStatus');status.textContent='Generating…';try{const r=await fetch('/admin/ai',{method:'POST',body:new FormData(e.target)});if(!r.ok)throw Error();const j=await r.json();document.getElementById('body').value=j.draft;status.textContent='Draft ready. Verify and save manually.'}catch{status.textContent='AI unavailable. You can write manually.'}};</script>`)}
+const {results:posts}=await env.DB.prepare('SELECT * FROM posts ORDER BY updated DESC').all();const p=posts.find(x=>x.slug===u.searchParams.get('edit'))||{};return page('Admin',`<h1>Mobile admin dashboard</h1><p><a href="/admin/app-clients">Manage app clients and WhatsApp verification →</a></p><p><a href="/admin/destinations">Manage country prices and offers →</a></p><form method="post" action="/admin/refresh-visas"><button>Refresh visa sources now</button></form><p>Draft, review and publish articles. Verify all visa information before publishing.</p><form id="ai"><label>AI draft topic</label><input name="topic" required><button>Generate draft</button><p id="aiStatus"></p></form><form method="post" action="/admin/save"><h2>Article editor</h2><label>URL slug (lowercase, hyphens)</label><input name="slug" pattern="[a-z0-9-]+" required value="${esc(p.slug)}"><label>Title</label><input name="title" required value="${esc(p.title)}"><label>Category</label><select name="category">${cats.map(c=>`<option ${p.category===c?'selected':''}>${c}</option>`).join('')}</select><label>Short summary</label><textarea name="summary" maxlength="500">${esc(p.summary)}</textarea><label>Article text</label><textarea id="body" name="body" rows="12" required>${esc(p.body)}</textarea><label>Official source URL</label><input name="source" type="url" value="${esc(p.source)}"><label>Status</label><select name="publish"><option value="no">Draft / unpublish</option><option value="yes" ${p.published?'selected':''}>Publish</option></select><button>Save article</button></form><div class="panel"><h2>Manage articles</h2><a href="/admin">New article</a>${posts.map(p=>`<p><a href="/admin?edit=${encodeURIComponent(p.slug)}">${esc(p.title)}</a> — ${p.published?'Published':'Draft'}</p><form method="post" action="/admin/expand-guide"><input type="hidden" name="slug" value="${esc(p.slug)}"><button>Expand article with AI (review first)</button></form>`).join('')}</div><form method="post" action="/admin/price"><h2>Change passport service fee / offer</h2><select name="name">${names.map(n=>`<option>${esc(n)}</option>`).join('')}</select><input name="price" required placeholder="Service fee: ₹3,000 (offer)"><button>Update price</button></form><script>document.getElementById('ai').onsubmit=async e=>{e.preventDefault();const status=document.getElementById('aiStatus');status.textContent='Generating…';try{const r=await fetch('/admin/ai',{method:'POST',body:new FormData(e.target)});if(!r.ok)throw Error();const j=await r.json();document.getElementById('body').value=j.draft;status.textContent='Draft ready. Verify and save manually.'}catch{status.textContent='AI unavailable. You can write manually.'}};</script>`)}
 if(path==='/visa-updates'){await ensureUpdates(env);const rows=(await env.DB.prepare("SELECT * FROM visa_monitor ORDER BY category,kind").all()).results;return page("Official visa updates",`<h1>Official visa fees, processing times and appointments</h1><p>Daily source checks. Government charges are separate from our service fees. Live appointment slots are not verified by this service.</p>${monitorSources.map(([category,kind,url])=>{const r=rows.find(x=>x.url===url);return `<article><h2>${esc(category)} — ${esc(kind)}</h2><p>${esc(r?.status||"Awaiting first check")}</p><small>${esc(r?.checked||"")}</small><p class="body">${esc(r?.excerpt||"")}</p><a href="${esc(url)}" rel="noopener noreferrer">Check official information</a></article>`}).join("")}`)}
 if(path==='/api/visa-updates'){await ensureUpdates(env);return json((await env.DB.prepare('SELECT * FROM visa_monitor').all()).results)}
 if(path==='/api/posts'){return json((await env.DB.prepare('SELECT slug,title,category,summary,updated FROM posts WHERE published=1 ORDER BY updated DESC').all()).results)}
@@ -183,4 +188,66 @@ async function landmarkPhoto(key,env,credit){
  const licenseUrl=version?'https://creativecommons.org/licenses/by-sa/'+version+'/':'https://creativecommons.org/publicdomain/mark/1.0/';
  if(credit)return page('Image source and licence',`<h1>${esc(landmarks[key])}</h1><p>Creator: ${esc(artist)}</p><p>Licence: <a href="${esc(licenseUrl)}">${esc(license)}</a></p><p><a href="${esc(source)}">Original file and full attribution</a></p><p>Photo resized and converted to WebP.</p>`);
  return Response.redirect('https://noorskyvisa.in/blog-images/'+key+'.webp',302);
+}
+
+// Manual WhatsApp verification: no paid messaging API.
+async function appClientHandler(req,env){
+ const u=new URL(req.url), p=u.pathname, db=env.DB;
+ const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
+ const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+ const hash=async s=>hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))));
+ const token=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
+ const cookie=(name)=>req.headers.get('Cookie')?.match(new RegExp('(?:^|; )'+name+'=([a-f0-9]{64})(?:;|$)'))?.[1]||'';
+ const setCookie=(name,value,age)=>`${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${age}`;
+ if(p==='/admin/app-clients'&&!authorized(req,env))return new Response('Admin login required',{status:401,headers:{'WWW-Authenticate':'Basic realm="NoorSky Admin"','Cache-Control':'no-store'}});
+ if(req.method==='POST'&&req.headers.get('Origin')!==u.origin)return reply({error:'Invalid origin'},403);
+ await db.prepare('CREATE TABLE IF NOT EXISTS app_login_requests (id TEXT PRIMARY KEY, mobile TEXT NOT NULL, code TEXT NOT NULL, ip_hash TEXT NOT NULL, created INTEGER NOT NULL, expires INTEGER NOT NULL, status TEXT NOT NULL)').run();
+ await db.prepare('CREATE TABLE IF NOT EXISTS app_sessions (token_hash TEXT PRIMARY KEY, mobile TEXT NOT NULL, expires INTEGER NOT NULL)').run();
+ const now=Date.now();
+ if(p==='/api/app/request'&&req.method==='POST'){
+  let data;try{data=await req.json()}catch{return reply({error:'Invalid request'},400)}
+  const mobile=String(data.mobile||'').replace(/\s/g,'').replace(/^\+91/,'');
+  if(!/^[6-9]\d{9}$/.test(mobile))return reply({error:'Enter a valid Indian mobile number'},400);
+  const ip=await hash(req.headers.get('CF-Connecting-IP')||'unknown');
+  const count=await db.prepare('SELECT COUNT(*) AS n FROM app_login_requests WHERE created>? AND (mobile=? OR ip_hash=?)').bind(now-3600000,mobile,ip).first();
+  if(count.n>=5)return reply({error:'Too many requests. Try again later.'},429);
+  const raw=token(), id=await hash(raw), code=hex(crypto.getRandomValues(new Uint8Array(5))).toUpperCase();
+  await db.prepare('INSERT INTO app_login_requests VALUES(?,?,?,?,?,?,?)').bind(id,mobile,code,ip,now,now+900000,'pending').run();
+  const message=`NoorSky Visa login verification\nMobile: +91${mobile}\nCode: ${code}`;
+  const r=reply({whatsapp:'https://wa.me/919227177735?text='+encodeURIComponent(message)});r.headers.append('Set-Cookie',setCookie('ns_request',raw,900));return r;
+ }
+ if(p==='/api/app/status'&&req.method==='POST'){
+  const raw=cookie('ns_request');if(!raw)return reply({status:'expired'});
+  const id=await hash(raw), row=await db.prepare('SELECT * FROM app_login_requests WHERE id=? AND expires>?').bind(id,now).first();
+  if(!row)return reply({status:'expired'});if(row.status!=='approved')return reply({status:row.status});
+  const session=token(), sessionHash=await hash(session);
+  const result=await db.prepare("UPDATE app_login_requests SET status='used' WHERE id=? AND status='approved' AND expires>?").bind(id,now).run();
+  if(!result.meta.changes)return reply({status:'expired'});
+  await db.prepare('INSERT INTO app_sessions VALUES(?,?,?)').bind(sessionHash,row.mobile,now+2592000000).run();
+  const r=reply({status:'approved',mobile:row.mobile});r.headers.append('Set-Cookie',setCookie('ns_session',session,2592000));r.headers.append('Set-Cookie',setCookie('ns_request','',0));return r;
+ }
+ if(p==='/api/app/me'&&req.method==='GET'){
+  const raw=cookie('ns_session');const row=raw?await db.prepare('SELECT mobile FROM app_sessions WHERE token_hash=? AND expires>?').bind(await hash(raw),now).first():null;return reply({mobile:row?.mobile||null});
+ }
+ if(p==='/api/app/logout'&&req.method==='POST'){
+  const raw=cookie('ns_session');if(raw)await db.prepare('DELETE FROM app_sessions WHERE token_hash=?').bind(await hash(raw)).run();const r=reply({ok:true});r.headers.append('Set-Cookie',setCookie('ns_session','',0));return r;
+ }
+ if(p==='/admin/app-clients'){
+  if(req.method==='POST'){
+   const f=await req.formData(), id=String(f.get('id')||''), action=String(f.get('action')||'');
+   if(!['approved','rejected'].includes(action))return reply({error:'Invalid action'},400);
+   const row=await db.prepare("SELECT * FROM app_login_requests WHERE id=? AND status='pending' AND expires>?").bind(id,now).first();
+   if(!row)return reply({error:'Request expired'},409);
+   if(action==='approved'){
+    if(String(f.get('sender')||'').trim()!==row.mobile||String(f.get('code')||'').trim().toUpperCase()!==row.code)return reply({error:'WhatsApp sender number or code does not match'},400);
+    await db.batch([db.prepare("INSERT INTO app_clients(mobile,status,approved_at) VALUES(?,'approved',CURRENT_TIMESTAMP) ON CONFLICT(mobile) DO UPDATE SET status='approved',approved_at=CURRENT_TIMESTAMP").bind(row.mobile),db.prepare("UPDATE app_login_requests SET status='approved' WHERE id=? AND status='pending'").bind(id)]);
+   }else await db.prepare("UPDATE app_login_requests SET status='rejected' WHERE id=? AND status='pending'").bind(id).run();
+   return Response.redirect(u.origin+p,303);
+  }
+  if(req.method!=='GET')return reply({error:'Method not allowed'},405);
+  const pending=(await db.prepare("SELECT id,mobile,created FROM app_login_requests WHERE status='pending' AND expires>? ORDER BY created DESC LIMIT 100").bind(now).all()).results;
+  const clients=(await db.prepare("SELECT mobile,approved_at FROM app_clients WHERE status='approved' ORDER BY approved_at DESC LIMIT 200").all()).results;
+  return page('App clients',`<h1>App client verification</h1><p><a href="/admin">Main admin</a> · <a href="/admin/app-clients">Refresh requests</a></p><p>Approve only after receiving a WhatsApp message from the actual matching sender. Enter the sender number and code from WhatsApp, not from an unverified screenshot.</p>${pending.map(r=>`<form method="post"><h2>+91 ${esc(r.mobile)}</h2><input type="hidden" name="id" value="${esc(r.id)}"><label>Actual WhatsApp sender (10 digits)</label><input name="sender" inputmode="numeric"><label>Code received on WhatsApp</label><input name="code"><button name="action" value="approved">Approve</button><button name="action" value="rejected">Reject</button></form>`).join('')||'<p>No pending requests.</p>'}<h2>Verified clients</h2>${clients.map(r=>`<p>+91 ${esc(r.mobile)} — ${esc(r.approved_at)}</p>`).join('')}`,{noindex:true});
+ }
+ return reply({error:'Not found'},404);
 }
