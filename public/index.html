@@ -360,4 +360,56 @@ function show(){if(document.hidden)return;const [name,flag,type]=offers[i++%offe
 setInterval(show,60000);
 })();
 </script>
+<a href="/app/" id="noorskyAppLink" style="position:fixed;left:15px;bottom:85px;background:#071b3d;color:#fff;padding:13px 18px;border-radius:30px;text-decoration:none;font-weight:bold;z-index:9990;box-shadow:0 4px 15px #0003;font-family:Arial,sans-serif;">
+  ⬇ Download App
+</a>
+
+<div id="noorskyAppPopup" style="display:none;position:fixed;inset:0;background:#0006;z-index:99999;align-items:center;justify-content:center;padding:20px;">
+  <div role="dialog" aria-label="Download NoorSky Visa App" style="background:white;width:100%;max-width:340px;padding:25px;border-radius:22px;text-align:center;position:relative;font-family:Arial,sans-serif;box-shadow:0 10px 40px #0003;">
+
+    <button type="button" onclick="closeNoorskyAppPopup()" aria-label="Close" style="position:absolute;right:12px;top:8px;border:0;background:transparent;color:#071b3d;font-size:26px;cursor:pointer;">×</button>
+
+    <img src="/app/icon-192.png" alt="NoorSky Visa" style="width:85px;height:85px;border-radius:18px;">
+
+    <h2 style="color:#071b3d;margin:12px 0;">
+      Download Our App
+    </h2>
+
+    <p style="color:#526477;font-size:14px;line-height:1.6;">
+      Visa Services, Document Checklists,
+      Latest Visa Updates & Travel Enquiries.
+    </p>
+
+    <p style="color:#168348;font-size:13px;">
+      FREE • Android & iPhone
+    </p>
+
+    <a href="/app/" style="display:block;background:#071b3d;color:white;padding:14px;border-radius:12px;text-decoration:none;font-weight:bold;">
+      ⬇ Install NoorSky Visa App
+    </a>
+
+    <button type="button" onclick="closeNoorskyAppPopup()" style="background:none;border:0;color:#777;margin-top:14px;cursor:pointer;">
+      Maybe Later
+    </button>
+
+  </div>
+</div>
+
+<script>
+function closeNoorskyAppPopup() {
+  document.getElementById("noorskyAppPopup").style.display = "none";
+  sessionStorage.setItem("noorskyAppPopupSeen", "yes");
+}
+
+if (!window.matchMedia("(display-mode: standalone)").matches && !navigator.standalone) {
+  if (!sessionStorage.getItem("noorskyAppPopupSeen")) {
+    setTimeout(function() {
+      document.getElementById("noorskyAppPopup").style.display = "flex";
+    }, 5000);
+  }
+} else {
+  document.getElementById("noorskyAppLink").style.display = "none";
+}
+</script>
+
 </body></html>
