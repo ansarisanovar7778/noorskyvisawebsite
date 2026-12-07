@@ -80,7 +80,7 @@ footer{font-size:11px;color:#586c85;text-align:center;line-height:1.7;padding:25
 <h2 id="profile">My Account</h2>
 <div class="card">
 <strong>Mobile Number Login</strong>
-<p>OTP registration is not yet available.</p>
+<div id="loginArea"><form id="mobileForm"><label for="mobile">Enter your WhatsApp mobile number (+91)</label><input id="mobile" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[6-9][0-9]{9}" maxlength="10" required placeholder="10-digit mobile number"><button type="submit">Verify via WhatsApp</button></form><p><small>Your number is used for account verification and saved after approval. Send the verification message yourself; our team will approve it manually.</small></p><a id="sendVerification" class="btn" hidden style="display:none">Send verification on WhatsApp</a><p><button id="checkApproval" type="button">Check approval status</button></p></div><div id="accountArea" hidden><p id="verifiedMobile"></p><button id="logoutApp" type="button">Log out</button></div><p id="loginStatus" role="status" aria-live="polite"></p>
 </div>
 
 <footer>
@@ -196,5 +196,17 @@ window.addEventListener("appinstalled", () => {
 });
 </script>
 
+<script>
+(()=>{
+const $=id=>document.getElementById(id), status=t=>$('loginStatus').textContent=t;
+let busy=false;
+async function api(path,method='GET',data){const r=await fetch('/api/app/'+path,{method,credentials:'same-origin',cache:'no-store',...(data?{headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});const j=await r.json();if(!r.ok)throw Error(j.error||'Request failed');return j;}
+function account(mobile){$('loginArea').hidden=!!mobile;$('accountArea').hidden=!mobile;$('verifiedMobile').textContent=mobile?'Verified mobile: +91 '+mobile:'';}
+$('mobileForm').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;const b=e.target.querySelector('button');b.disabled=true;try{const j=await api('request','POST',{mobile:$('mobile').value.trim()});const url=new URL(j.whatsapp);if(url.origin!=='https://wa.me'||url.pathname!=='/919227177735')throw Error('Invalid verification link');$('sendVerification').href=url.href;$('sendVerification').hidden=false;$('sendVerification').style.display='inline-block';status('Tap Send verification on WhatsApp and send the prepared message. After our team approves, return here and check status. Request expires in 15 minutes.');}catch(e){status(e.message||'Please try again.');}finally{busy=false;b.disabled=false;}});
+$('checkApproval').addEventListener('click',async()=>{if(busy)return;busy=true;try{const j=await api('status','POST');if(j.status==='approved'){account(j.mobile);status('Mobile number verified successfully.');}else if(j.status==='pending')status('Awaiting manual approval. Please send the WhatsApp message first.');else{const me=await api('me');if(me.mobile){account(me.mobile);status('Mobile number verified.');}else status(j.status==='rejected'?'Request rejected. Contact our team or try again.':'Request expired or not found. Start verification again.');}}catch(e){status(e.message||'Unable to check status.');}finally{busy=false;}});
+$('logoutApp').addEventListener('click',async()=>{try{await api('logout','POST');account(null);$('sendVerification').style.display='none';$('sendVerification').removeAttribute('href');status('Logged out.');}catch(e){status(e.message);}});
+api('me').then(j=>account(j.mobile)).catch(()=>status('Account service unavailable. Please try again.'));
+})();
+</script>
 </body>
 </html>
