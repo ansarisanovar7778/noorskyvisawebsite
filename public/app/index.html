@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071b3d">
+<meta name="robots" content="noindex,follow">
+<link rel="manifest" href="/app/manifest.json">
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/app/icon-192.png">
+<title>NoorSky Visa App</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f7fc;color:#071b3d;font-family:Arial,sans-serif;padding-bottom:90px}
+header{background:#fff;padding:15px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #dfe8f2}
+header img{width:130px;height:65px;object-fit:contain}
+main{max-width:850px;margin:auto;padding:16px}
+.hero{background:linear-gradient(135deg,#071b3d,#2466b4);color:white;border-radius:22px;padding:25px}
+.hero h1{font-size:27px;margin:10px 0}
+.hero p{font-size:14px;line-height:1.6}
+input{width:100%;padding:16px;border:1px solid #dfe8f2;border-radius:12px;font-size:15px;margin:18px 0}
+h2{font-size:20px;margin-top:25px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:white;border:1px solid #dfe8f2;border-radius:16px;padding:18px;text-decoration:none;color:#071b3d}
+.card span{font-size:28px;display:block;margin-bottom:10px}
+.card strong{display:block;font-size:15px}
+.card small{display:block;color:#586c85;margin-top:8px;line-height:1.5}
+button,.btn{display:inline-block;background:#071b3d;color:white;border:0;border-radius:10px;padding:12px 16px;text-decoration:none;font-weight:bold;cursor:pointer}
+.hero .btn{background:white;color:#071b3d}
+.price{color:#2466b4;font-weight:bold;margin:10px 0}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #dfe8f2;display:flex;justify-content:space-around;padding:12px 4px calc(12px + env(safe-area-inset-bottom));z-index:10}
+nav a{text-decoration:none;color:#071b3d;text-align:center;font-size:11px;font-weight:bold}
+nav span{display:block;font-size:22px;margin-bottom:5px}
+footer{font-size:11px;color:#586c85;text-align:center;line-height:1.7;padding:25px 8px}
+</style>
+</head>
+<body>
+<header>
+<img src="/noorsky-logo.webp" alt="NoorSky Visa">
+<a class="btn" href="tel:+919227177735">Call Us</a>
+</header>
+<main>
+<section class="hero" id="home">
+<small>YOUR TRAVEL PARTNER</small>
+<h1>Welcome to NoorSky Visa</h1>
+<p>Your visa journey, our expert guidance.</p>
+<a class="btn" href="https://wa.me/919227177735">Free Consultation</a>
+</section>
+
+<form action="/#destinations" id="searchForm">
+<input id="search" type="search" placeholder="Search countries and visa services">
+<button type="submit">Explore all countries</button>
+</form>
+
+<h2>Our Services</h2>
+<div class="grid">
+<a class="card" href="/#destinations"><span>✈️</span><strong>Tourist Visa</strong><small>Explore visa destinations</small></a>
+<a class="card" href="/#checklist"><span>📋</span><strong>Visa Checklist</strong><small>Required documents guidance</small></a>
+<a class="card" href="/#checklist"><span>💼</span><strong>Business Visa</strong><small>Business travel assistance</small></a>
+<a class="card" href="/#checklist"><span>👨‍👩‍👧</span><strong>Family Visit Visa</strong><small>Family visit guidance</small></a>
+<a class="card" href="/#passport"><span>📘</span><strong>Passport Services</strong><small>Fresh, Tatkaal and PCC</small></a>
+<a class="card" href="https://wa.me/919227177735?text=I%20need%20flight%20and%20hotel%20booking"><span>🏨</span><strong>Flight & Hotel</strong><small>Booking enquiry</small></a>
+<a class="card" id="packages" href="https://wa.me/919227177735?text=I%20need%20holiday%20package%20details"><span>🌍</span><strong>Holiday Packages</strong><small>Request a travel package</small></a>
+<a class="card" href="/blog"><span>📰</span><strong>Visa News</strong><small>Latest articles and updates</small></a>
+</div>
+
+<h2 id="visas">Popular Destinations</h2>
+<p id="priceStatus">Loading visa prices...</p>
+<div class="grid" id="countries"></div>
+<p><a class="btn" href="/#destinations">Explore All Countries</a></p>
+
+<h2 id="tracking">Application Tracking</h2>
+<div class="card">
+<strong>Track Your Visa Application</strong>
+<p>Online tracking is coming soon. Contact our team for your application status.</p>
+<a class="btn" href="https://wa.me/919227177735?text=Please%20share%20my%20visa%20application%20status">Request Status</a>
+</div>
+
+<h2 id="profile">My Account</h2>
+<div class="card">
+<strong>Mobile Number Login</strong>
+<p>OTP registration is not yet available.</p>
+</div>
+
+<footer>
+<strong>NoorSky Visa</strong><br>
+79, Juber Park Society, Unn, Surat<br>
++91 9227177735<br>
+noorskyvisa@gmail.com<br><br>
+Independent visa & passport consultancy.
+Not affiliated with any government authority.
+No approval or appointment guarantees.
+T&C Apply.
+</footer>
+</main>
+
+<nav>
+<a href="#home"><span>⌂</span>Home</a>
+<a href="#visas"><span>✈</span>Visa</a>
+<a href="#packages"><span>🌍</span>Packages</a>
+<a href="#tracking"><span>📋</span>Tracking</a>
+<a href="#profile"><span>👤</span>Profile</a>
+</nav>
+
+<script>
+const destinations=[
+['USA','us','🇺🇸',24999],
+['UK','gb','🇬🇧',24999],
+['France','fr','🇫🇷',18999],
+['Switzerland','ch','🇨🇭',18999],
+['Dubai','ae','🇦🇪',8499],
+['Thailand','th','🇹🇭',99],
+['Hong Kong','hk','🇭🇰',99],
+['Vietnam','vn','🇻🇳',4999],
+['Indonesia','id','🇮🇩',4499]
+];
+let settings=[];
+let loaded=false;
+function render(){
+const grid=document.getElementById('countries');
+const q=document.getElementById('search').value.toLowerCase().trim();
+grid.replaceChildren();
+for(const [name,code,flag,base] of destinations){
+const s=settings.find(x=>x.code===code);
+if(s?.hidden||!name.toLowerCase().includes(q))continue;
+const price=s?(s.offer??s.price):base;
+const a=document.createElement('a');
+a.className='card';
+a.href='https://wa.me/919227177735?text='+encodeURIComponent('I need visa details for '+name);
+const icon=document.createElement('span');
+icon.textContent=flag;
+const title=document.createElement('strong');
+title.textContent=name;
+const p=document.createElement('div');
+p.className='price';
+p.textContent=loaded&&price!=null?'₹'+Number(price).toLocaleString('en-IN'):'Contact for fee';
+const small=document.createElement('small');
+small.textContent='Enquire now →';
+a.append(icon,title,p,small);
+grid.append(a);
+}
+}
+document.getElementById('search').addEventListener('input',render);
+fetch('/api/destinations',{cache:'no-store'})
+.then(r=>{if(!r.ok)throw Error();return r.json()})
+.then(data=>{
+if(!Array.isArray(data))throw Error();
+settings=data;
+loaded=true;
+document.getElementById('priceStatus').textContent='Confirm fee inclusions before payment.';
+render();
+})
+.catch(()=>{
+document.getElementById('priceStatus').textContent='Live prices unavailable. Contact our team.';
+render();
+});
+render();
+if('serviceWorker' in navigator){
+navigator.serviceWorker.register('/app/sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
