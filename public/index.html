@@ -357,9 +357,16 @@ if('IntersectionObserver' in window){
 </script>
   
 <script>
-fetch('/api/posts').then(r=>r.json()).then(posts=>{const g=document.getElementById('latestBlogs');posts.slice(0,3).forEach(p=>{const a=document.createElement('a');a.className='service';a.href='/blog/'+encodeURIComponent(p.slug);const h=document.createElement('h3');h.textContent=p.title;const d=document.createElement('p');d.textContent=p.summary; a.append(h,d);g.append(a)});if(!posts.length)g.textContent='New articles coming soon.'}).catch(()=>{document.getElementById('latestBlogs').textContent='Visit our blog for updates.'});
+fetch('/api/posts').then(r=>r.json()).then(posts=>{const g=document.getElementById('latestBlogs');posts.slice(0,3).forEach(p=>{const a=document.createElement('a');a.className='service blog-home-card';a.href='/blog/'+encodeURIComponent(p.slug);const im=document.createElement('img');im.src=p.cover;im.alt=(p.country||p.category)+' — '+p.title;im.loading='lazy';im.decoding='async';im.width=1200;im.height=630;im.onerror=()=>{im.onerror=null;im.src=p.fallback};const content=document.createElement('div');content.className='blog-home-content';const meta=document.createElement('small');meta.textContent=(p.country||p.category)+' · '+p.updated.slice(0,10);const h=document.createElement('h3');h.textContent=p.title;const d=document.createElement('p');d.textContent=p.summary;const read=document.createElement('span');read.className='blog-home-read';read.textContent='Read guide →';content.append(meta,h,d,read);a.append(im,content);g.append(a)});if(!posts.length)g.textContent='New articles coming soon.'}).catch(()=>{document.getElementById('latestBlogs').textContent='Visit our blog for updates.'});
 fetch('/api/prices').then(r=>r.json()).then(rows=>{document.querySelectorAll('.passport').forEach(el=>{const row=rows.find(r=>r.name===el.querySelector('h3').textContent);if(row)el.querySelector('b').textContent=row.price});}).catch(()=>{});
 </script><style>
+#latestBlogs .blog-home-card{display:flex;flex-direction:column;overflow:hidden;padding:0;text-decoration:none;color:inherit}
+#latestBlogs .blog-home-card img{width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;display:block;background:#e5eef9}
+#latestBlogs .blog-home-content{padding:18px;display:flex;flex-direction:column;flex:1}
+#latestBlogs .blog-home-content small{color:#37638a;font-weight:700;font-size:11px}
+#latestBlogs .blog-home-content h3{margin-top:8px;line-height:1.35}
+#latestBlogs .blog-home-read{font-weight:700;font-size:13px;color:#174b8c;margin-top:auto}
+@media(max-width:600px){#latestBlogs{grid-template-columns:1fr}}
 #nsVisaPopup{position:fixed;bottom:85px;left:12px;width:min(245px,calc(100vw - 24px));box-sizing:border-box;background:white;color:#10294b;border:1px solid #dce6f1;border-radius:12px;box-shadow:0 5px 20px #10294b26;padding:10px;z-index:9999;font:12px/1.35 system-ui,sans-serif}#nsVisaPopup[hidden]{display:none!important}#nsVisaPopup .nsOfferRow{display:flex;align-items:center;gap:9px}#nsOfferImage{width:48px;height:34px;object-fit:cover;border-radius:4px;border:1px solid #e1e8ef;flex:none}#nsOfferTitle{display:block;font-size:12px;padding-right:16px}#nsOfferPrice{font-size:11px;margin-top:3px}#nsVisaPopup a{display:inline-flex;align-items:center;gap:5px;color:#10294b;font-weight:700;text-decoration:none;margin-top:6px}#nsVisaPopup button{position:absolute;right:5px;top:3px;border:0;background:transparent;font-size:19px;cursor:pointer;color:#10294b}#nsVisaPopup small{display:block;color:#526579;font-size:9px;margin-top:5px}
 </style>
 <aside id="nsVisaPopup" hidden aria-label="Visa service offer"><button type="button" aria-label="Close offer">×</button><div class="nsOfferRow"><img id="nsOfferImage" alt="" width="48" height="34"><div><strong id="nsOfferTitle"></strong><div id="nsOfferPrice"></div></div></div><a id="nsOfferLink" target="_blank" rel="noopener"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path fill="#16884b" d="M12 2a10 10 0 0 0-8.7 15L2 22l5.1-1.3A10 10 0 1 0 12 2z"/><path fill="white" d="M8 6.5c-.5 0-1.5.7-1.5 2 0 2.8 4.2 7.3 7.8 8.2 1.3.3 2.7-.8 2.7-1.8 0-.3-2.5-1.6-2.8-1.6-.4 0-.9 1-1.2 1-1.1 0-3.7-2.5-3.7-3.5 0-.3.8-.8.8-1.2 0-.3-1.2-3.1-1.6-3.1z"/></svg> Enquire</a><small id="nsOfferNote"></small></aside>
@@ -372,56 +379,4 @@ function show(){if(document.hidden)return;const [name,flag,type]=offers[i++%offe
 setInterval(show,60000);
 })();
 </script>
-<a href="/app/" id="noorskyAppLink" style="position:fixed;left:15px;bottom:85px;background:#071b3d;color:#fff;padding:13px 18px;border-radius:30px;text-decoration:none;font-weight:bold;z-index:9990;box-shadow:0 4px 15px #0003;font-family:Arial,sans-serif;">
-  ⬇ Download App
-</a>
-
-<div id="noorskyAppPopup" style="display:none;position:fixed;inset:0;background:#0006;z-index:99999;align-items:center;justify-content:center;padding:20px;">
-  <div role="dialog" aria-label="Download NoorSky Visa App" style="background:white;width:100%;max-width:340px;padding:25px;border-radius:22px;text-align:center;position:relative;font-family:Arial,sans-serif;box-shadow:0 10px 40px #0003;">
-
-    <button type="button" onclick="closeNoorskyAppPopup()" aria-label="Close" style="position:absolute;right:12px;top:8px;border:0;background:transparent;color:#071b3d;font-size:26px;cursor:pointer;">×</button>
-
-    <img src="/app/icon-192.png" alt="NoorSky Visa" style="width:85px;height:85px;border-radius:18px;">
-
-    <h2 style="color:#071b3d;margin:12px 0;">
-      Download Our App
-    </h2>
-
-    <p style="color:#526477;font-size:14px;line-height:1.6;">
-      Visa Services, Document Checklists,
-      Latest Visa Updates & Travel Enquiries.
-    </p>
-
-    <p style="color:#168348;font-size:13px;">
-      FREE • Android & iPhone
-    </p>
-
-    <a href="/app/" style="display:block;background:#071b3d;color:white;padding:14px;border-radius:12px;text-decoration:none;font-weight:bold;">
-      ⬇ Install NoorSky Visa App
-    </a>
-
-    <button type="button" onclick="closeNoorskyAppPopup()" style="background:none;border:0;color:#777;margin-top:14px;cursor:pointer;">
-      Maybe Later
-    </button>
-
-  </div>
-</div>
-
-<script>
-function closeNoorskyAppPopup() {
-  document.getElementById("noorskyAppPopup").style.display = "none";
-  sessionStorage.setItem("noorskyAppPopupSeen", "yes");
-}
-
-if (!window.matchMedia("(display-mode: standalone)").matches && !navigator.standalone) {
-  if (!sessionStorage.getItem("noorskyAppPopupSeen")) {
-    setTimeout(function() {
-      document.getElementById("noorskyAppPopup").style.display = "flex";
-    }, 5000);
-  }
-} else {
-  document.getElementById("noorskyAppLink").style.display = "none";
-}
-</script>
-
 </body></html>
