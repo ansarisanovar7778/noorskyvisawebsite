@@ -31,8 +31,8 @@ function artFor(p){
  const matches=artCatalog.map(([a,re])=>[a,title.search(re)]).filter(([,i])=>i>=0).sort((a,b)=>a[1]-b[1]);
  return matches[0]?.[0]||blogArt[category]||blogArt.Other;
 }
-function artUrl(p){return '/blog-cover/'+encodeURIComponent(p.slug);}
-function coverFallback(p){return artUrl(p)+'?fallback=1';}
+function artUrl(p){return '/blog-cover/'+encodeURIComponent(p.slug)+'?v=manual1';}
+function coverFallback(p){return artUrl(p)+'&fallback=1';}
 function blogImage(p,lazy=true){
  const a=artFor(p),url=artUrl(p),fallback=coverFallback(p);
  return `<figure class="article-figure"><img class="blog-cover" src="${url}" onerror="this.onerror=null;this.src='${fallback}'" alt="${esc(a[1])} — ${esc(p.title)}" width="1200" height="630" ${lazy?'loading="lazy"':'fetchpriority="high"'} decoding="async"><figcaption><small><a href="/blog-cover-credit/${encodeURIComponent(p.slug)}">Cover image credit</a></small></figcaption></figure>`;
@@ -107,18 +107,60 @@ function fallbackCover(p){
  for(let w of words){if(w.length>28)w=w.slice(0,25)+'…';let i=lines.length-1;if((lines[i]+' '+w).trim().length>29&&lines[i])lines.push(w);else lines[i]=(lines[i]+' '+w).trim();}
  if(lines.length>4){lines=lines.slice(0,4);lines[3]=lines[3].slice(0,25)+'…';}
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><defs><linearGradient id="g"><stop stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="1200" height="630" fill="url(#g)"/><circle cx="${1040+seed%120}" cy="250" r="320" fill="#fff" opacity=".06"/><circle cx="1000" cy="310" r="145" fill="none" stroke="#8dd9ff" stroke-width="3" opacity=".55"/><ellipse cx="1000" cy="310" rx="60" ry="145" fill="none" stroke="#8dd9ff" stroke-width="3" opacity=".55"/><path d="M855 310H1145M880 235H1120M880 385H1120" fill="none" stroke="#8dd9ff" stroke-width="3" opacity=".55"/><text x="72" y="95" fill="#b0e4ff" font-size="27" font-family="sans-serif" font-weight="700">NOORSKY VISA · ${esc(a[1].toUpperCase())}</text><path d="M72 125H190" stroke="#61d3ff" stroke-width="5"/><g fill="#fff" font-size="43" font-family="sans-serif" font-weight="700">${lines.map((l,i)=>`<text x="72" y="${235+i*62}">${esc(l)}</text>`).join('')}</g><text x="72" y="560" fill="#c7e8ff" font-size="25" font-family="sans-serif">Visa preparation &amp; travel guidance</text></svg>`;
- return new Response(svg,{headers:{'Content-Type':'image/svg+xml; charset=utf-8','Cache-Control':'public,max-age=300','X-Content-Type-Options':'nosniff'}});
+ return new Response(svg,{headers:{'Content-Type':'image/svg+xml; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+}
+const MAX_BLOG_IMAGE=950000;
+async function ensureManualBlogImages(env){
+ await env.DB.prepare("CREATE TABLE IF NOT EXISTS blog_manual_images (slug TEXT PRIMARY KEY, mime TEXT NOT NULL, photo TEXT NOT NULL, credit TEXT NOT NULL DEFAULT '', updated TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+}
+async function manualImage(env,slug,withPhoto=false){
+ await ensureManualBlogImages(env);
+ return env.DB.prepare(withPhoto?'SELECT mime,photo,credit FROM blog_manual_images WHERE slug=?':'SELECT mime,credit FROM blog_manual_images WHERE slug=?').bind(slug).first();
+}
+function manualImageResponse(image){
+ return new Response(Uint8Array.from(atob(image.photo),c=>c.charCodeAt(0)),{headers:{'Content-Type':image.mime,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+}
+async function parseBlogPhoto(file){
+ if(!file||typeof file.arrayBuffer!=='function'||!file.size)return null;
+ if(file.size>MAX_BLOG_IMAGE)throw Error('Image too large. Please use an image under 950 KB or let the editor compress it.');
+ const b=new Uint8Array(await file.arrayBuffer());
+ const mime=b[0]===255&&b[1]===216&&b[2]===255?'image/jpeg':b[0]===137&&b[1]===80&&b[2]===78&&b[3]===71&&b[4]===13&&b[5]===10&&b[6]===26&&b[7]===10?'image/png':String.fromCharCode(...b.slice(0,4))==='RIFF'&&String.fromCharCode(...b.slice(8,12))==='WEBP'?'image/webp':'';
+ if(!mime)throw Error('Choose a valid JPG, PNG or WebP image.');
+ let binary='';for(let i=0;i<b.length;i+=16384)binary+=String.fromCharCode(...b.subarray(i,i+16384));
+ return {mime,photo:btoa(binary)};
+}
+async function saveManualArticle(req,env,u){
+ const f=await req.formData(),slug=String(f.get('slug')||'').trim(),editSlug=String(f.get('edit_slug')||'');
+ const title=String(f.get('title')||'').trim(),body=String(f.get('body')||'').trim(),category=String(f.get('category')),summary=String(f.get('summary')||''),source=String(f.get('source')||''),credit=String(f.get('image_credit')||'').trim(),published=f.get('publish')==='yes'?1:0;
+ if(!/^[a-z0-9-]{1,100}$/.test(slug)||!title||!body||!cats.includes(category)||title.length>200||body.length>30000||summary.length>500||credit.length>300||(source&&!/^https:\/\//i.test(source)))return new Response('Invalid article fields',{status:400});
+ const old=await env.DB.prepare('SELECT slug,published FROM posts WHERE slug=?').bind(slug).first();
+ if(editSlug&&editSlug!==slug)return new Response('The URL of an existing article cannot be changed here.',{status:400});
+ if(old&&!editSlug)return new Response('This URL slug already exists. Use a new slug or open the existing article to edit it.',{status:409});
+ if(editSlug&&!old)return new Response('Article not found. Open the editor again.',{status:404});
+ let photo;try{photo=await parseBlogPhoto(f.get('cover_image'));}catch(e){return new Response(e.message,{status:400});}
+ const prev=await manualImage(env,slug);
+ if(published&&!old?.published&&!photo&&!prev)return new Response('Upload a cover image before publishing this article. You can save it as a draft without an image.',{status:400});
+ const writes=[env.DB.prepare('INSERT INTO posts(slug,title,category,summary,body,source,published) VALUES(?,?,?,?,?,?,?) ON CONFLICT(slug) DO UPDATE SET title=excluded.title,category=excluded.category,summary=excluded.summary,body=excluded.body,source=excluded.source,published=excluded.published,updated=CURRENT_TIMESTAMP').bind(slug,title,category,summary,body,source,published)];
+ if(photo)writes.push(env.DB.prepare('INSERT INTO blog_manual_images(slug,mime,photo,credit) VALUES(?,?,?,?) ON CONFLICT(slug) DO UPDATE SET mime=excluded.mime,photo=excluded.photo,credit=excluded.credit,updated=CURRENT_TIMESTAMP').bind(slug,photo.mime,photo.photo,credit));
+ else if(prev&&f.has('image_credit'))writes.push(env.DB.prepare('UPDATE blog_manual_images SET credit=? WHERE slug=?').bind(credit,slug));
+ await env.DB.batch(writes);
+ return Response.redirect(u.origin+'/admin?edit='+encodeURIComponent(slug)+'&saved=1',303);
 }
 async function articleCoverRoute(req,env,u,credit=false){
  const slug=u.pathname.split('/').pop();
  if(!/^[a-z0-9-]{1,100}$/.test(slug))return new Response('Not found',{status:404});
  const p=await env.DB.prepare('SELECT slug,title,category FROM posts WHERE slug=? AND published=1').bind(slug).first();
  if(!p)return new Response('Not found',{status:404});
+ const uploaded=await manualImage(env,slug,!credit);
+ if(uploaded){
+  if(!credit)return manualImageResponse(uploaded);
+  return page('Cover image credit',`<h1>${esc(p.title)}</h1><p>Cover image uploaded by NoorSky Visa.</p>${uploaded.credit?`<p>${esc(uploaded.credit)}</p>`:''}<p><a href="/blog/${slug}">Back to article</a></p>`,{noindex:true});
+ }
  if(u.searchParams.has('fallback')&&!credit)return fallbackCover(p);
  let photo;
  try{photo=await assignCover(p,env);}catch(e){console.warn('Cover assignment failed',String(e));}
  if(credit)return page('Cover image credit',`<h1>${esc(p.title)}</h1>${photo?.image_url?`<p>${esc(photo.file_title)} — ${esc(photo.artist)}</p><p><a href="${esc(photo.source_url)}" rel="noopener noreferrer">Original image and complete attribution</a> · <a href="${esc(photo.license_url)}" rel="noopener noreferrer">${esc(photo.license)}</a></p><p>Image displayed resized; cover may be cropped in the article list.</p>`:'<p>Original NoorSky Visa article illustration (photo unavailable).</p>'}<p><a href="/blog/${slug}">Back to article</a></p>`,{noindex:true});
- if(photo?.image_url&&(safeRemoteImage(photo.image_url)||/^\/blog-images\/[a-z]+\.webp$/.test(photo.image_url)))return new Response(null,{status:302,headers:{Location:new URL(photo.image_url,u.origin).href,'Cache-Control':'public, max-age=300'}});
+ if(photo?.image_url&&(safeRemoteImage(photo.image_url)||/^\/blog-images\/[a-z]+\.webp$/.test(photo.image_url)))return new Response(null,{status:302,headers:{Location:new URL(photo.image_url,u.origin).href,'Cache-Control':'no-store'}});
  return fallbackCover(p);
 }
 async function refreshBlogCovers(env){
@@ -154,11 +196,17 @@ if(path==='/sitemap.xml'){
  return new Response('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.join('\n')+'\n</urlset>',{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=300'}});
 }
 if(path==='/admin'||path.startsWith('/admin/')){if(!authorized(req,env))return new Response('Admin login required',{status:401,headers:{'WWW-Authenticate':'Basic realm="NoorSky Admin", charset="UTF-8"','Cache-Control':'no-store'}});if(req.method==='POST'&&req.headers.get('Origin')!==u.origin)return new Response('Invalid origin',{status:403});
+if(path==='/admin/blog-image'&&req.method==='GET'){
+ const slug=String(u.searchParams.get('slug')||'');
+ if(!/^[a-z0-9-]{1,100}$/.test(slug))return new Response('Not found',{status:404});
+ const image=await manualImage(env,slug,true);
+ return image?manualImageResponse(image):new Response('Not found',{status:404});
+}
 if(path==='/admin/approvals')return await approvalAdmin(req,env,u);
-if(path==='/admin/expand-guide'&&req.method==='POST'){const f=await req.formData();const slug=String(f.get('slug')||'');const p=await env.DB.prepare('SELECT * FROM posts WHERE slug=?').bind(slug).first();if(!p)return new Response('Article not found',{status:404});try{const body=await longGuide(env,p.category,p.title,p.source,p.body);return page('Review expanded article',`<h1>Review expanded article before publishing</h1><form method="post" action="/admin/save">${['slug','title','category','summary','source'].map(k=>`<input type="hidden" name="${k}" value="${esc(p[k])}">`).join('')}<textarea name="body" rows="30">${esc(body)}</textarea><select name="publish"><option value="yes">Publish</option><option value="no">Draft</option></select><button>Save reviewed article</button></form><a href="/admin">Cancel without changing original</a>`)}catch(e){console.error('Expansion failed',String(e));return new Response('AI expansion failed; original article unchanged. Check logs and retry.',{status:503})}}
+if(path==='/admin/expand-guide'&&req.method==='POST'){const f=await req.formData();const slug=String(f.get('slug')||'');const p=await env.DB.prepare('SELECT * FROM posts WHERE slug=?').bind(slug).first();if(!p)return new Response('Article not found',{status:404});try{const body=await longGuide(env,p.category,p.title,p.source,p.body);return page('Review expanded article',`<h1>Review expanded article before publishing</h1><form method="post" action="/admin/save"><input type="hidden" name="edit_slug" value="${esc(p.slug)}">${['slug','title','category','summary','source'].map(k=>`<input type="hidden" name="${k}" value="${esc(p[k])}">`).join('')}<textarea name="body" rows="30">${esc(body)}</textarea><select name="publish"><option value="yes">Publish</option><option value="no">Draft</option></select><button>Save reviewed article</button></form><a href="/admin">Cancel without changing original</a>`)}catch(e){console.error('Expansion failed',String(e));return new Response('AI expansion failed; original article unchanged. Check logs and retry.',{status:503})}}
  if(path==='/admin/destinations')return await destinationAdmin(req,env,u);
 if(path==='/admin/refresh-visas'&&req.method==='POST'){await runDaily(env);return Response.redirect(u.origin+'/visa-updates',303)}
-if(path==='/admin/save'&&req.method==='POST'){const f=await req.formData();const slug=String(f.get('slug')||'').trim();const title=String(f.get('title')||'').trim(),body=String(f.get('body')||'').trim(),category=String(f.get('category')),summary=String(f.get('summary')||''),source=String(f.get('source')||'');if(!/^[a-z0-9-]{1,100}$/.test(slug)||!title||!body||!cats.includes(category)||title.length>200||body.length>30000||summary.length>500||(source&&!/^https:\/\//i.test(source)))return new Response('Invalid article fields',{status:400});await env.DB.prepare('INSERT INTO posts(slug,title,category,summary,body,source,published) VALUES(?,?,?,?,?,?,?) ON CONFLICT(slug) DO UPDATE SET title=excluded.title,category=excluded.category,summary=excluded.summary,body=excluded.body,source=excluded.source,published=excluded.published,updated=CURRENT_TIMESTAMP').bind(slug,title,category,summary,body,source,f.get('publish')==='yes'?1:0).run();return Response.redirect(u.origin+'/admin',303)}
+if(path==='/admin/save'&&req.method==='POST')return await saveManualArticle(req,env,u);
 if(path==='/admin/blog-cover'&&req.method==='POST'){
  const f=await req.formData(),slug=String(f.get('slug')||'');
  if(!slug){await refreshBlogCovers(env);return Response.redirect(u.origin+'/admin?covers=updated',303);}
@@ -169,7 +217,29 @@ if(path==='/admin/blog-cover'&&req.method==='POST'){
 }
 if(path==='/admin/price'&&req.method==='POST'){const f=await req.formData(),name=String(f.get('name')),price=String(f.get('price')||'');if(!names.includes(name)||!price||price.length>100)return new Response('Invalid price',{status:400});await env.DB.prepare('INSERT INTO prices VALUES(?,?) ON CONFLICT(name) DO UPDATE SET price=excluded.price').bind(name,price).run();return Response.redirect(u.origin+'/admin',303)}
 if(path==='/admin/ai'&&req.method==='POST'){const f=await req.formData(),topic=String(f.get('topic')||'').slice(0,300);const result=await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast',{messages:[{role:'system',content:'Draft a general visa guidance article for Indian travellers. Do not invent current rules, fees, eligibility or news. Mark facts requiring official verification. Write 1000–1500 words with ## headings, practical examples and FAQs. Plain text only.'},{role:'user',content:topic}],max_tokens:2600});return json({draft:result.response||''})}
-const {results:posts}=await env.DB.prepare('SELECT * FROM posts ORDER BY updated DESC').all();const p=posts.find(x=>x.slug===u.searchParams.get('edit'))||{};return page('Admin',`<h1>Mobile admin dashboard</h1><p><a href="/admin/approvals">Manage visa approvals →</a></p><p><a href="/admin/app-clients">Manage app clients and WhatsApp verification →</a></p><p><a href="/admin/destinations">Manage country prices and offers →</a></p><form method="post" action="/admin/refresh-visas"><button>Refresh visa sources now</button></form><p>Draft, review and publish articles. Verify all visa information before publishing.</p>${u.searchParams.has('covers')?'<p role="status">Cover refresh attempted. Existing photos are retained if no unused replacement is available.</p>':''}<form method="post" action="/admin/blog-cover"><button>Find missing blog covers (4 at a time)</button></form>${p.published?`<div class="panel"><h2>Current article cover</h2>${blogImage(p,false)}<form method="post" action="/admin/blog-cover"><input type="hidden" name="slug" value="${esc(p.slug)}"><button>Find a different country photo</button></form></div>`:''}<form id="ai"><label>AI draft topic</label><input name="topic" required><button>Generate draft</button><p id="aiStatus"></p></form><form method="post" action="/admin/save"><h2>Article editor</h2><label>URL slug (lowercase, hyphens)</label><input name="slug" pattern="[a-z0-9-]+" required value="${esc(p.slug)}"><label>Title</label><input name="title" required value="${esc(p.title)}"><label>Category</label><select name="category">${cats.map(c=>`<option ${p.category===c?'selected':''}>${c}</option>`).join('')}</select><label>Short summary</label><textarea name="summary" maxlength="500">${esc(p.summary)}</textarea><label>Article text</label><textarea id="body" name="body" rows="12" required>${esc(p.body)}</textarea><label>Official source URL</label><input name="source" type="url" value="${esc(p.source)}"><label>Status</label><select name="publish"><option value="no">Draft / unpublish</option><option value="yes" ${p.published?'selected':''}>Publish</option></select><button>Save article</button></form><div class="panel"><h2>Manage articles</h2><a href="/admin">New article</a>${posts.map(p=>`<p><a href="/admin?edit=${encodeURIComponent(p.slug)}">${esc(p.title)}</a> — ${p.published?'Published':'Draft'}</p><form method="post" action="/admin/expand-guide"><input type="hidden" name="slug" value="${esc(p.slug)}"><button>Expand article with AI (review first)</button></form>`).join('')}</div><form method="post" action="/admin/price"><h2>Change passport service fee / offer</h2><select name="name">${names.map(n=>`<option>${esc(n)}</option>`).join('')}</select><input name="price" required placeholder="Service fee: ₹3,000 (offer)"><button>Update price</button></form><script>document.getElementById('ai').onsubmit=async e=>{e.preventDefault();const status=document.getElementById('aiStatus');status.textContent='Generating…';try{const r=await fetch('/admin/ai',{method:'POST',body:new FormData(e.target)});if(!r.ok)throw Error();const j=await r.json();document.getElementById('body').value=j.draft;status.textContent='Draft ready. Verify and save manually.'}catch{status.textContent='AI unavailable. You can write manually.'}};</script>`)}
+const {results:posts}=await env.DB.prepare('SELECT * FROM posts ORDER BY updated DESC').all();const p=posts.find(x=>x.slug===u.searchParams.get('edit'))||{};const uploaded=p.slug?await manualImage(env,p.slug):null;return page('Admin',`<h1>Mobile admin dashboard</h1><p><a href="/admin/approvals">Manage visa approvals →</a></p><p><a href="/admin/app-clients">Manage app clients and WhatsApp verification →</a></p><p><a href="/admin/destinations">Manage country prices and offers →</a></p><form method="post" action="/admin/refresh-visas"><button>Refresh visa sources now</button></form><p>Write articles and publish them with your own cover image. Automatic guide publishing is disabled; official visa-source monitoring continues.</p>${u.searchParams.has('saved')?'<p role="status" style="color:#18794e">Article saved successfully.</p>':''}<form id="ai"><label>AI draft topic</label><input name="topic" required><button>Generate draft</button><p id="aiStatus"></p></form><form id="articleEditor" method="post" action="/admin/save" enctype="multipart/form-data"><h2>${p.slug?'Edit blog article':'Create new blog article'}</h2><input type="hidden" name="edit_slug" value="${esc(p.slug)}"><label>Blog title</label><input name="title" maxlength="200" required value="${esc(p.title)}"><label>URL slug (auto-filled from title)</label><input name="slug" pattern="[a-z0-9-]+" maxlength="100" required ${p.slug?'readonly':''} value="${esc(p.slug)}"><label>Category</label><select name="category">${cats.map(c=>`<option ${p.category===c?'selected':''}>${c}</option>`).join('')}</select><label for="coverImage">Cover image (JPG, PNG or WebP)</label><input id="coverImage" type="file" name="cover_image" accept="image/jpeg,image/png,image/webp"><p style="font-size:13px;color:#50657e">Choose your own country photo. New articles need a cover image to publish. Larger photos are compressed automatically. Use images you own or have permission to publish.</p><img id="coverPreview" ${uploaded?`src="/admin/blog-image?slug=${encodeURIComponent(p.slug)}"`:p.published?`src="${artUrl(p)}"`:'hidden'} alt="Cover image preview" style="max-width:100%;max-height:300px;object-fit:contain;border-radius:12px;margin:8px 0" onerror="this.hidden=true"><label>Image credit / source (optional)</label><input name="image_credit" maxlength="300" value="${esc(uploaded?.credit)}" placeholder="Photographer or source"><label>Short summary</label><textarea name="summary" maxlength="500">${esc(p.summary)}</textarea><label>Article text</label><textarea id="body" name="body" rows="12" required>${esc(p.body)}</textarea><label>Official source URL</label><input name="source" type="url" value="${esc(p.source)}"><label>Status</label><select name="publish"><option value="no">Draft / unpublish</option><option value="yes" ${p.published?'selected':''}>Publish</option></select><button id="saveBlog">Save article</button><p id="blogSaveStatus" role="status"></p></form><div class="panel"><h2>Manage articles</h2><a href="/admin">New article</a>${posts.map(p=>`<p><a href="/admin?edit=${encodeURIComponent(p.slug)}">${esc(p.title)}</a> — ${p.published?'Published':'Draft'}</p><form method="post" action="/admin/expand-guide"><input type="hidden" name="slug" value="${esc(p.slug)}"><button>Expand article with AI (review first)</button></form>`).join('')}</div><form method="post" action="/admin/price"><h2>Change passport service fee / offer</h2><select name="name">${names.map(n=>`<option>${esc(n)}</option>`).join('')}</select><input name="price" required placeholder="Service fee: ₹3,000 (offer)"><button>Update price</button></form><script>
+const editor=document.getElementById('articleEditor'),cover=document.getElementById('coverImage'),preview=document.getElementById('coverPreview'),status=document.getElementById('blogSaveStatus'),saveBtn=document.getElementById('saveBlog');
+const title=editor.elements.title,slug=editor.elements.slug;
+let customSlug=!!slug.value;slug.addEventListener('input',()=>{customSlug=!!slug.value});
+title.addEventListener('input',()=>{if(!customSlug&&!slug.readOnly)slug.value=title.value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,100).replace(/-$/,'')});
+let previewURL;cover.addEventListener('change',()=>{if(previewURL)URL.revokeObjectURL(previewURL);if(cover.files[0]){previewURL=URL.createObjectURL(cover.files[0]);preview.src=previewURL;preview.hidden=false;}else{preview.hidden=true;}});
+async function compressCover(file){
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Choose a JPG, PNG or WebP image.');
+ if(file.size<=950000)return file;
+ if(file.size>25000000)throw Error('Please select an image smaller than 25 MB.');
+ const bitmap=await createImageBitmap(file),canvas=document.createElement('canvas');
+ const scale=Math.min(1,1500/Math.max(bitmap.width,bitmap.height));canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+ for(const quality of [.85,.72,.58,.44]){const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));if(blob&&blob.size<=950000)return new File([blob],'blog-cover.jpg',{type:'image/jpeg'});}
+ throw Error('Image is still too large. Choose a smaller photo.');
+}
+editor.addEventListener('submit',async e=>{
+ e.preventDefault();saveBtn.disabled=true;status.textContent='Saving article…';
+ try{const data=new FormData(editor);if(cover.files[0]){status.textContent='Preparing cover image…';data.set('cover_image',await compressCover(cover.files[0]));}
+ status.textContent='Publishing / saving…';const r=await fetch(editor.action,{method:'POST',body:data});if(!r.ok)throw Error(await r.text());if(!r.redirected)throw Error('Save could not be confirmed. Reload the editor and check the article.');location.assign(r.url);
+ }catch(err){status.textContent=String(err.message||err);saveBtn.disabled=false;}
+});
+document.getElementById('ai').onsubmit=async e=>{e.preventDefault();const status=document.getElementById('aiStatus');status.textContent='Generating…';try{const r=await fetch('/admin/ai',{method:'POST',body:new FormData(e.target)});if(!r.ok)throw Error();const j=await r.json();document.getElementById('body').value=j.draft;status.textContent='Draft ready. Verify and save manually.'}catch{status.textContent='AI unavailable. You can write manually.'}};</script>`)}
 if(path==='/visa-updates'){await ensureUpdates(env);const rows=(await env.DB.prepare("SELECT * FROM visa_monitor ORDER BY category,kind").all()).results;return page("Official visa updates",`<h1>Official visa fees, processing times and appointments</h1><p>Daily source checks. Government charges are separate from our service fees. Live appointment slots are not verified by this service.</p>${monitorSources.map(([category,kind,url])=>{const r=rows.find(x=>x.url===url);return `<article><h2>${esc(category)} — ${esc(kind)}</h2><p>${esc(r?.status||"Awaiting first check")}</p><small>${esc(r?.checked||"")}</small><p class="body">${esc(r?.excerpt||"")}</p><a href="${esc(url)}" rel="noopener noreferrer">Check official information</a></article>`}).join("")}`)}
 if(path==='/api/visa-updates'){await ensureUpdates(env);return json((await env.DB.prepare('SELECT * FROM visa_monitor').all()).results)}
 if(path==='/api/approvals'||path.startsWith('/approval-photo/'))return await approvalPublic(path,env);
@@ -217,7 +287,7 @@ async function dailyVisaUpdate(env) {
       await env.DB.prepare("INSERT INTO source_checks(url,hash) VALUES(?,?) ON CONFLICT(url) DO UPDATE SET hash=excluded.hash").bind(url,hash).run();
     } catch(e){console.error("Source check failed",url,String(e));}
   }
-  await publishGuide(env,date);
+  // Manual publishing: official source changes can still be saved as drafts.
 }
 const monitorSources=[
 ["USA","Government fees","https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html"],
@@ -254,7 +324,6 @@ async function ensureVerified(env){await env.DB.prepare('CREATE TABLE IF NOT EXI
 async function runDaily(env){
  await ensureUpdates(env);await ensureVerified(env);
  try{await dailyVisaUpdate(env)}catch(e){console.error('Blog update failed',String(e))}
- try{await refreshBlogCovers(env)}catch(e){console.error('Blog cover refresh failed',String(e))}
  for(const [category,kind,url] of monitorSources){
  let excerpt='',status='Source unavailable; verify directly';
  const checked=new Date().toISOString();
