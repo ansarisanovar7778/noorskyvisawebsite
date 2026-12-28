@@ -1114,7 +1114,7 @@ function destCard(d){
       '<span class="dest-body"><h3>'+d.name+'</h3>'+
       '<span class="landmark" style="display:block">'+d.landmark+'</span><hr>'+
       '<span class="from" style="display:block">Assistance from</span>'+
-      '<span class="price" style="display:block">₹'+d.price.toLocaleString("en-IN")+'</span>'+
+      '<span class="price" style="display:block">₹'+(d.offer||d.price).toLocaleString("en-IN")+(d.offer?' <s style="font-size:1rem;opacity:.75">₹'+d.price.toLocaleString("en-IN")+'</s>':'')+'</span>'+
       '<span class="kind" style="display:block">'+d.kind+'</span>'+
       '<span class="apply">Apply Now <span class="arr" aria-hidden="true">→</span></span></span></button>';
   }
@@ -1128,12 +1128,12 @@ function renderVisa(){
   var q = normalize($("visaSearch").value);
   var rows;
   if(q){
-    rows = catalog.filter(function(c){
+    rows = catalog.filter(function(c){ return !c.hidden; }).filter(function(c){
       return normalize(c.name + " " + (aliases[c.name]||"")).indexOf(q) !== -1;
     });
     $("visaCount").textContent = rows.length + (rows.length===1 ? " matching destination" : " matching destinations");
   } else {
-    rows = featured.filter(function(d){ return activeRegion==="All" || d.region===activeRegion; });
+    rows = featured.filter(function(d){ return !d.hidden && (activeRegion==="All" || d.region===activeRegion); });
     $("visaCount").textContent = activeRegion==="All"
       ? "9 featured destinations · " + catalog.length + " searchable destinations"
       : rows.length + " featured destinations · " + activeRegion + " · " + catalog.length + " searchable destinations";
@@ -1458,6 +1458,22 @@ function tagReveal(els){
     if(revealIO) revealIO.observe(el); else el.classList.add("in");
   });
 }
+
+/* ===== VISA PRICES from admin panel: /api/destinations ===== */
+fetch(SITE + "/api/destinations").then(function(r){ return r.json(); }).then(function(rows){
+  if(!Array.isArray(rows)) return;
+  rows.forEach(function(row){
+    catalog.forEach(function(c){
+      if(c.code === row.code){
+        if(row.price !== null && row.price !== undefined) c.price = row.price;
+        c.offer = row.offer || null;
+        c.hidden = !!row.hidden;
+      }
+    });
+  });
+  renderVisa();
+  if(typeof showHero === "function" && typeof heroIdx !== "undefined") showHero(heroIdx);
+}).catch(function(){ /* baked prices stay */ });
 renderVisa();
 tagReveal(Array.prototype.slice.call(document.querySelectorAll(
   ".sec-head,.svc,.passport,.step,.why-item,.why-photos,.cta-panel,.trustgrid," +
