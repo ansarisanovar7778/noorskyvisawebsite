@@ -771,6 +771,7 @@ footer .f-about{font-size:.94rem;max-width:380px;margin-top:10px}
           <p class="check-progress" id="checkProgress"></p>
           <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
           <div class="check-items" id="checkItems"></div>
+          <p class="check-source" id="checkSource" style="font-size:.88rem;margin:0 0 10px"></p>
           <p class="check-disclaimer">This is a general preparation guide, not an official country-specific checklist. Additional documents may be required. Confirm the current list on the official embassy / visa centre website.</p>
           <div class="check-btns">
             <button class="btn enquiry-cta" id="checkWhatsApp" type="button">Get Verified Checklist on WhatsApp ↗</button>
@@ -1227,9 +1228,28 @@ var extraDocs = {
   "Business Visa":["Invitation letter from overseas company / organisation","Letter from Indian employer or business explaining purpose of travel","Meeting, conference or event details, where applicable"],
   "Family Visit Visa":["Invitation letter from host / family member","Evidence of relationship with the host","Host identity / residence documents and sponsorship evidence, if applicable"]
 };
+
+var schengenDocs = ["Valid passport (issued within last 10 years, valid 3+ months after return, 2 blank pages)","Completed and signed Schengen visa application form","Recent passport-size photo (35x45mm, white background)","Travel medical insurance covering at least EUR 30,000 for the full trip","Flight reservation / travel itinerary","Hotel booking or proof of accommodation for the full stay","Proof of funds: recent bank statements (last 3-6 months)","Employment proof: employer letter with leave approval, salary slips, or business registration","Income tax returns (ITR) for last 2-3 years, if available","Cover letter explaining purpose and travel plan"];
+var officialDocs = {
+  "USA":{docs:["Valid passport (valid at least 6 months beyond stay)","DS-160 confirmation page with barcode","Visa appointment confirmation (interview + VAC/biometrics)","One recent photo 51x51mm (2x2 inch), white background, taken within 6 months","Visa fee payment receipt (MRV fee)","Supporting evidence of ties to India: employment/business proof, property, family","Financial evidence: bank statements, ITR, salary slips","Travel plan / purpose of visit details (invitation letter if visiting family or business)"],source:"U.S. Department of State",url:"https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html"},
+  "UK":{docs:["Valid passport or travel document","Completed online application form and appointment confirmation","Evidence of funds: bank statements showing you can support yourself","Employment proof: employer letter, salary slips, or business documents","Travel itinerary and accommodation details","Evidence of ties to India and intention to leave the UK after visit","Invitation letter and host documents, if visiting family/friends","Previous travel history: old passports with visas/stamps"],source:"GOV.UK — Standard Visitor visa",url:"https://www.gov.uk/standard-visitor"},
+  "Canada":{docs:["Valid passport","Completed visitor visa application (online via IRCC account)","Digital photo meeting IRCC specifications","Proof of funds: bank statements, employment letter, pay slips","Travel itinerary / purpose of visit letter","Invitation letter from host in Canada, if visiting family/friends","Evidence of ties to India: job, business, property, family","Biometrics enrolment at VAC after application submission"],source:"Government of Canada — Visitor visa",url:"https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/visitor-visa.html"},
+  "Australia":{docs:["Valid passport","ImmiAccount online application (Visitor visa subclass 600)","Recent passport-size photograph","Proof of funds: bank statements, salary slips, ITR","Employment / business evidence and leave approval","Travel itinerary and accommodation details","Evidence of incentive to return to India","Invitation letter and host details, if visiting family/friends"],source:"Australian Government — Visitor visa (600)",url:"https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/visitor-600"},
+  "Dubai · UAE":{docs:["Passport valid at least 6 months from travel date","Recent passport-size photograph with white background","Confirmed return flight ticket","Hotel booking or host address in UAE","Proof of funds / bank statement, if asked","Travel insurance (recommended)","PAN card copy may be asked by some agents/airlines"],source:"UAE Federal Authority (ICP) / Visit Dubai",url:"https://www.visitdubai.com/en/plan-your-trip/visa-information"},
+  "Ireland":{docs:["Valid passport","Completed online application summary sheet","Recent passport-size photographs","Proof of funds: bank statements for last 6 months","Employment / study evidence in India","Travel itinerary and accommodation booking","Travel medical insurance","Invitation letter and host documents, if visiting family/friends"],source:"Irish Immigration Service",url:"https://www.irishimmigration.ie/coming-to-visit-ireland/visiting-for-a-holiday-or-to-visit-family-and-friends/"}
+};
+["France","Switzerland","Germany","Netherlands","Spain","Italy","Greece"].forEach(function(c){
+  officialDocs[c]={docs:schengenDocs,source:"Official Schengen visa guidance ("+c+")",url:"https://home-affairs.ec.europa.eu/policies/schengen/visa-policy_en"};
+});
+officialDocs["France"].url="https://france-visas.gouv.fr/en/web/france-visas/";
+officialDocs["Germany"].url="https://www.auswaertiges-amt.de/en/visa-service";
+officialDocs["Netherlands"].url="https://www.netherlandsworldwide.nl/visa-the-netherlands/schengen-visa";
+officialDocs["Switzerland"].url="https://www.sem.admin.ch/sem/en/home/themen/einreise/visumantragsformular.html";
 var checked = {};
 function checklistItems(){
-  return baseDocs.concat(extraDocs[$("checkType").value] || []);
+  var country = $("checkCountry").value;
+  var base = officialDocs[country] ? officialDocs[country].docs : baseDocs;
+  return base.concat(extraDocs[$("checkType").value] || []);
 }
 function renderChecklist(){
   var country = $("checkCountry").value, type = $("checkType").value, items = checklistItems();
@@ -1241,6 +1261,8 @@ function renderChecklist(){
   var doneCount = items.filter(function(_,i){return checked[type+":"+i]}).length;
   var pct = items.length ? Math.round(doneCount/items.length*100) : 0;
   $("checkProgress").textContent = (pct===100 ? "🎉 All documents ready! " : "") + country + " · " + type + " — " + doneCount + "/" + items.length + " ready (" + pct + "%). Tap a document to tick it.";
+  var src = officialDocs[country];
+  $("checkSource").innerHTML = src ? "📋 Based on official checklist · Source: <a href=\""+src.url+"\" target=\"_blank\" rel=\"noopener\">"+src.source+" ↗</a>" : "📋 General preparation checklist for "+country+". Confirm the official list with the embassy / visa centre.";
   $("progressFill").style.width = (items.length ? Math.round(doneCount/items.length*100) : 0) + "%";
 }
 $("checkCountry").addEventListener("change", renderChecklist);
