@@ -519,6 +519,22 @@ footer .f-about{font-size:.94rem;max-width:380px;margin-top:10px}
  .wa-float{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
  body{padding-bottom:74px}
 }
+
+/* checklist: easy + eye-catcher */
+.checklist-sec{background:linear-gradient(180deg,#eef6ff,#fff)}
+.check-steps{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:10px}
+.check-steps li{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 14px;font-weight:700;color:#fff}
+.check-steps b{flex:none;width:30px;height:30px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center}
+.check-main{border:2px solid rgba(0,159,227,.35);box-shadow:0 24px 54px rgba(0,24,69,.16),0 0 0 6px rgba(0,159,227,.1)}
+.check-selects select{min-height:58px;font-size:1.02rem;font-weight:700;border-radius:15px;background:#f8fbff}
+.progress-track{height:14px;border-radius:99px}
+.progress-fill{background:linear-gradient(90deg,#25d366,#00a3e0)}
+.check-progress{font-size:1rem;color:#0b6e36}
+.check-item{padding:17px;font-size:.96rem;border:1.5px solid #dbe7f5;background:#fff}
+.check-item .box{width:26px;height:26px;border-radius:50%;font-size:.9rem}
+.check-item.done{background:#e7f9ee;border-color:#25d366}
+.check-btns{display:grid;gap:10px}
+.check-btns .enquiry-cta{width:100%}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   html{scroll-behavior:auto}
@@ -725,12 +741,13 @@ footer .f-about{font-size:.94rem;max-width:380px;margin-top:10px}
   <div class="wrap">
     <div class="sec-head">
       <p class="kicker">Prepare with confidence</p>
-      <h2>Visa document <span class="accent">checklist</span></h2>
-      <p>Select your destination and travel purpose to see a preliminary checklist. Final requirements must be verified with the relevant embassy or official visa centre.</p>
+      <h2>Check your documents <span class="accent">in 1 minute</span> ✅</h2>
+      <p>Just pick your country and visa type — your ready-to-use document checklist appears instantly. Tick each document as you arrange it.</p>
     </div>
     <div class="check-grid">
       <div class="check-side">
         <h3>Your trip. <span class="accent">Your checklist.</span></h3>
+        <ol class="check-steps"><li><b>1</b> Choose your country</li><li><b>2</b> Select visa type</li><li><b>3</b> Tick documents that are ready</li></ol>
         <p>Use this checklist as a preparation guide. The exact documents can change by country, visa route, applicant profile and current official rules.</p>
         <p class="tip"><strong>Tip:</strong> Do not share passport scans, bank statements or other sensitive documents through public channels. Confirm a secure submission method with our team.</p>
         <p style="margin-top:24px"><a class="btn btn-white" href="#leadForm">Ask Noorsky team ↗</a></p>
@@ -738,14 +755,14 @@ footer .f-about{font-size:.94rem;max-width:380px;margin-top:10px}
       <div class="check-main">
         <div class="check-bar"><b><span class="dot" aria-hidden="true"></span>Document checklist</b><span>Preliminary preparation guide</span></div>
         <div class="check-inner">
-          <h3>Build your preliminary checklist</h3>
+          <h3>👇 Start here — it's easy!</h3>
           <div class="check-selects">
             <div class="field" style="margin:0">
-              <label for="checkCountry">Destination</label>
+              <label for="checkCountry">🌍 Which country?</label>
               <select id="checkCountry"></select>
             </div>
             <div class="field" style="margin:0">
-              <label for="checkType">Visa category</label>
+              <label for="checkType">✈️ Which visa?</label>
               <select id="checkType">
                 <option>Tourist Visa</option><option>Business Visa</option><option>Family Visit Visa</option>
               </select>
@@ -756,7 +773,7 @@ footer .f-about{font-size:.94rem;max-width:380px;margin-top:10px}
           <div class="check-items" id="checkItems"></div>
           <p class="check-disclaimer">This is a general preparation guide, not an official country-specific checklist. Additional documents may be required. Confirm the current list on the official embassy / visa centre website.</p>
           <div class="check-btns">
-            <button class="btn btn-navy" id="checkWhatsApp" type="button">Ask for verified checklist ↗</button>
+            <button class="btn enquiry-cta" id="checkWhatsApp" type="button">Get Verified Checklist on WhatsApp ↗</button>
             <button class="btn btn-outline" id="printCheck" type="button">Download Checklist PDF</button>
           </div>
         </div>
@@ -1222,7 +1239,8 @@ function renderChecklist(){
       '<span class="box">'+(done?"✓":"")+'</span><span class="txt">'+item+'</span></button>';
   }).join("");
   var doneCount = items.filter(function(_,i){return checked[type+":"+i]}).length;
-  $("checkProgress").textContent = country + " · " + type + " — " + doneCount + " of " + items.length + " documents ready. Tap an item to mark it done.";
+  var pct = items.length ? Math.round(doneCount/items.length*100) : 0;
+  $("checkProgress").textContent = (pct===100 ? "🎉 All documents ready! " : "") + country + " · " + type + " — " + doneCount + "/" + items.length + " ready (" + pct + "%). Tap a document to tick it.";
   $("progressFill").style.width = (items.length ? Math.round(doneCount/items.length*100) : 0) + "%";
 }
 $("checkCountry").addEventListener("change", renderChecklist);
