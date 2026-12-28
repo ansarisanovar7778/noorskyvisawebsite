@@ -553,6 +553,19 @@ footer .f-about{font-size:.94rem;max-width:380px;margin-top:10px}
 .foot-social a:hover{background:rgba(255,255,255,.2);transform:translateY(-2px)}
 .foot-tag{color:#7fd4ff;font-weight:800}
 footer .copyright{font-size:.82rem;line-height:1.7}
+
+/* eligibility checker */
+.elig-sec{background:linear-gradient(180deg,#fff,#eef6ff)}
+.elig-card{max-width:760px;margin:0 auto;background:#fff;border:2px solid rgba(0,159,227,.35);border-radius:26px;padding:32px 28px;box-shadow:0 24px 54px rgba(0,24,69,.14),0 0 0 6px rgba(0,159,227,.08)}
+.elig-badge{display:inline-block;background:#e7f9ee;color:#0b6e36;font-weight:800;font-size:.72rem;letter-spacing:.08em;padding:6px 12px;border-radius:999px;margin-bottom:12px}
+.elig-q{font-weight:800;font-size:1.05rem;margin:20px 0 10px}
+.elig-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.elig-opt{padding:14px;border-radius:14px;border:1.5px solid #dbe7f5;background:#f8fbff;font-weight:700;cursor:pointer;text-align:left;transition:border-color .2s,background .2s,transform .2s}
+.elig-opt:hover{transform:translateY(-2px)}
+.elig-opt.sel{border-color:#25d366;background:#e7f9ee;color:#0b6e36}
+.elig-result{margin-top:24px;background:#e7f9ee;border:1.5px solid #25d366;border-radius:18px;padding:22px;text-align:center}
+.elig-score{font-size:2rem;font-weight:900;color:#0b6e36}
+@media(max-width:560px){.elig-opts{grid-template-columns:1fr}.elig-card{padding:24px 18px}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   html{scroll-behavior:auto}
@@ -751,6 +764,58 @@ footer .copyright{font-size:.82rem;line-height:1.7}
       <p style="margin-top:20px"><button class="btn btn-navy" id="noResultBtn">Ask on WhatsApp →</button></p>
     </div>
     <p class="price-note">Prices are quoted by Noorsky Visa. Confirm inclusions, government charges and eligibility before payment. No approval or appointment guarantees. T&amp;C apply.</p>
+  </div>
+</section>
+
+
+<!-- ELIGIBILITY CHECKER -->
+<section class="elig-sec" id="eligibility">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">Free check · 1 minute</p>
+      <h2>Check your visa <span class="accent">eligibility</span> ✅</h2>
+      <p>Answer 4 quick questions and see how strong your profile is — instantly, free.</p>
+    </div>
+    <div class="elig-card">
+      <span class="elig-badge">● FREE ELIGIBILITY CHECK</span>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="eligFill"></div></div>
+      <p class="elig-q">1. Which country do you want to visit?</p>
+      <div class="elig-opts" data-q="country">
+        <button type="button" class="elig-opt" data-v="USA" data-s="20">🇺🇸 USA</button>
+        <button type="button" class="elig-opt" data-v="UK" data-s="20">🇬🇧 UK</button>
+        <button type="button" class="elig-opt" data-v="Canada" data-s="20">🇨🇦 Canada</button>
+        <button type="button" class="elig-opt" data-v="Schengen (Europe)" data-s="20">🇪🇺 Schengen (Europe)</button>
+        <button type="button" class="elig-opt" data-v="Dubai / UAE" data-s="25">🇦🇪 Dubai / UAE</button>
+        <button type="button" class="elig-opt" data-v="Other country" data-s="20">🌍 Other country</button>
+      </div>
+      <p class="elig-q">2. What do you do?</p>
+      <div class="elig-opts" data-q="occupation">
+        <button type="button" class="elig-opt" data-v="Job" data-s="25">💼 Job</button>
+        <button type="button" class="elig-opt" data-v="Business" data-s="25">🏪 Business</button>
+        <button type="button" class="elig-opt" data-v="Student" data-s="15">🎓 Student</button>
+        <button type="button" class="elig-opt" data-v="Homemaker / Retired" data-s="15">🏠 Homemaker / Retired</button>
+      </div>
+      <p class="elig-q">3. Your monthly income?</p>
+      <div class="elig-opts" data-q="income">
+        <button type="button" class="elig-opt" data-v="Below ₹50,000" data-s="10">Below ₹50,000</button>
+        <button type="button" class="elig-opt" data-v="₹50,000 – ₹1 Lakh" data-s="20">₹50,000 – ₹1 Lakh</button>
+        <button type="button" class="elig-opt" data-v="₹1 – ₹2 Lakh" data-s="25">₹1 – ₹2 Lakh</button>
+        <button type="button" class="elig-opt" data-v="Above ₹2 Lakh" data-s="25">Above ₹2 Lakh</button>
+      </div>
+      <p class="elig-q">4. Have you travelled abroad before?</p>
+      <div class="elig-opts" data-q="travel">
+        <button type="button" class="elig-opt" data-v="Never travelled" data-s="10">Never travelled</button>
+        <button type="button" class="elig-opt" data-v="Dubai / Asia travelled" data-s="20">Dubai / Asia travelled</button>
+        <button type="button" class="elig-opt" data-v="Europe / UK / USA travelled" data-s="25">Europe / UK / USA travelled</button>
+        <button type="button" class="elig-opt" data-v="Visa refused before" data-s="5">Visa refused before</button>
+      </div>
+      <div class="elig-result" id="eligResult" hidden>
+        <div class="elig-score" id="eligScore"></div>
+        <p id="eligMsg" style="margin:6px 0 16px"></p>
+        <a class="btn enquiry-cta" id="eligWhatsApp" href="#" target="_blank" rel="noopener" style="display:block;text-decoration:none;text-align:center">Get Free Guidance on WhatsApp ↗</a>
+        <p style="font-size:.8rem;color:var(--muted);margin-top:12px">This is a general profile indication, not a guarantee. Final visa decisions are made solely by the embassy / consulate.</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -1544,6 +1609,33 @@ setTimeout(function(){
         if(!el.dataset.en) el.dataset.en=key;
         el.textContent=(lang==='en'||!dict[lang][key])?key:dict[lang][key];
       });
+    });
+  });
+})();
+</script>
+
+<script>
+(function(){
+  var answers={};
+  document.querySelectorAll('.elig-opts').forEach(function(group){
+    group.addEventListener('click',function(e){
+      var btn=e.target.closest('.elig-opt'); if(!btn)return;
+      group.querySelectorAll('.elig-opt').forEach(function(b){b.classList.remove('sel');});
+      btn.classList.add('sel');
+      answers[group.dataset.q]={v:btn.dataset.v,s:+btn.dataset.s};
+      var done=Object.keys(answers).length;
+      document.getElementById('eligFill').style.width=(done/4*100)+'%';
+      if(done===4){
+        var score=Object.values(answers).reduce(function(a,x){return a+x.s;},0);
+        score=Math.min(score,95);
+        var label=score>=75?'🎉 Strong Profile':score>=55?'👍 Good Profile':'💪 Profile Needs Guidance';
+        document.getElementById('eligScore').textContent=label+' — '+score+'%';
+        document.getElementById('eligMsg').textContent=score>=75?'Your profile looks strong. Our team will guide you on documents and process.':score>=55?'Your profile is promising. With correct documents and preparation, your chances improve.':'Do not worry — with expert guidance and correct preparation, many such profiles succeed.';
+        var text='Hello Noorsky Visa, I checked my visa eligibility on your website.\nCountry: '+answers.country.v+'\nOccupation: '+answers.occupation.v+'\nMonthly income: '+answers.income.v+'\nTravel history: '+answers.travel.v+'\nMy score: '+score+'%\nPlease guide me.';
+        document.getElementById('eligWhatsApp').href='https://wa.me/919227177735?text='+encodeURIComponent(text);
+        var r=document.getElementById('eligResult'); r.hidden=false;
+        r.scrollIntoView({behavior:'smooth',block:'center'});
+      }
     });
   });
 })();
