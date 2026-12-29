@@ -201,6 +201,18 @@ Style: short, helpful answers (2-5 sentences or a short list). Answer normal que
   return new Response(JSON.stringify({reply:'Sorry, main abhi jawab nahi de pa raha. Please WhatsApp par baat karein: +91 92271 77735 — humari team turant guide karegi.'}),{headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
  }
 }
+
+if(path==='/api/ai-lead'&&req.method==='POST'){
+ try{
+  const body=await req.json().catch(()=>({}));
+  const name=String(body.name||'').trim().slice(0,80);
+  const phone=String(body.phone||'').replace(/[^0-9]/g,'').slice(-10);
+  if(phone.length!==10)return new Response(JSON.stringify({error:'invalid phone'}),{status:400,headers:{'Content-Type':'application/json'}});
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS ai_leads (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, phone TEXT, created TEXT)').run();
+  await env.DB.prepare('INSERT INTO ai_leads (name, phone, created) VALUES (?,?,?)').bind(name,phone,new Date().toISOString()).run();
+  return new Response(JSON.stringify({ok:true}),{headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
+ }catch(e){return new Response(JSON.stringify({error:'failed'}),{status:500,headers:{'Content-Type':'application/json'}});}
+}
  const visa=visaSeo.find(d=>path==='/'+d[0]+'-visa'||path==='/'+d[0]+'-visa/');if(visa){if(path.endsWith('/'))return Response.redirect('https://noorskyvisa.in/'+visa[0]+'-visa',301);return visaSeoPage(visa);}
 if(path.startsWith('/blog-cover/'))return await articleCoverRoute(req,env,u);
  if(path.startsWith('/blog-cover-credit/'))return await articleCoverRoute(req,env,u,true);
@@ -217,6 +229,12 @@ if(path==='/sitemap.xml'){
  return new Response('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.join('\n')+'\n</urlset>',{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=300'}});
 }
 if(path==='/admin'||path.startsWith('/admin/')){if(!authorized(req,env))return new Response('Admin login required',{status:401,headers:{'WWW-Authenticate':'Basic realm="Noorsky Admin", charset="UTF-8"','Cache-Control':'no-store'}});if(req.method==='POST'&&req.headers.get('Origin')!==u.origin)return new Response('Invalid origin',{status:403});
+if(path==='/admin/ai-leads'){
+ await env.DB.prepare('CREATE TABLE IF NOT EXISTS ai_leads (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, phone TEXT, created TEXT)').run();
+ const {results}=await env.DB.prepare('SELECT * FROM ai_leads ORDER BY id DESC LIMIT 500').all();
+ const rows=results.map(r=>`<tr><td>${esc(r.name||'-')}</td><td>${esc(r.phone)}</td><td>${esc(String(r.created||'').slice(0,16).replace('T',' '))}</td><td><a href="https://wa.me/91${esc(r.phone)}?text=${encodeURIComponent('Hello '+(r.name||'')+', Noorsky Visa se baat kar raha hun. Aapne humari website par AI assistant use kiya tha — koi madad chahiye to batayein.')}" target="_blank">WhatsApp karo</a></td></tr>`).join('');
+ return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Chat Leads | Noorsky Visa</title><style>body{font-family:system-ui,sans-serif;margin:24px;color:#123}table{border-collapse:collapse;width:100%}td,th{border:1px solid #dbe7f5;padding:10px;text-align:left}th{background:#002060;color:#fff}a{color:#128c46;font-weight:700}</style><h1>🤖 AI Chat Leads (${results.length})</h1><p>Website par AI assistant use karne wale clients. <a href="/admin">← Admin home</a></p><table><tr><th>Name</th><th>WhatsApp Number</th><th>Date & Time (UTC)</th><th>Action</th></tr>${rows||'<tr><td colspan="4">Abhi koi lead nahi hai.</td></tr>'}</table>`,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
+}
 if(path==='/admin/blog-image'&&req.method==='GET'){
  const slug=String(u.searchParams.get('slug')||'');
  if(!/^[a-z0-9-]{1,100}$/.test(slug))return new Response('Not found',{status:404});

@@ -1680,11 +1680,27 @@ setTimeout(function(){
 (function(){
   var btn=document.getElementById('nsAiBtn'),panel=document.getElementById('nsAiPanel'),msgs=document.getElementById('nsAiMsgs'),input=document.getElementById('nsAiInput'),history=[],greeted=false;
   function add(text,me){var d=document.createElement('div');d.className='ns-ai-msg '+(me?'ns-ai-me':'ns-ai-bot');d.textContent=text;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;}
+  var leadDone=false;try{leadDone=!!localStorage.getItem('nsAiLead');}catch(e){}
+  function showLeadForm(){
+    var box=document.createElement('div');box.className='ns-ai-msg ns-ai-bot';box.style.maxWidth='100%';
+    box.innerHTML='Hello 👋 Main Noorsky Visa ka AI assistant hun.<br><b>Chat shuru karne se pehle apna naam aur WhatsApp number likhiye</b> — taaki humari team aapko sahi guidance de sake.<br><br><input id="nsAiName" placeholder="Aapka naam" style="width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:1.5px solid #dbe7f5;margin-bottom:8px"><input id="nsAiPhone" placeholder="WhatsApp number (10 digit)" inputmode="numeric" maxlength="13" style="width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:1.5px solid #dbe7f5;margin-bottom:8px"><button id="nsAiStart" type="button" style="width:100%;background:linear-gradient(135deg,#2ee06f,#128c46);color:#fff;border:none;font-weight:800;padding:12px;border-radius:10px;cursor:pointer">Start Chat ✦</button><div id="nsAiLeadErr" style="color:#c0392b;font-size:.82rem;margin-top:6px"></div>';
+    msgs.appendChild(box);
+    document.getElementById('nsAiStart').addEventListener('click',function(){
+      var name=document.getElementById('nsAiName').value.trim();
+      var phone=document.getElementById('nsAiPhone').value.replace(/[^0-9]/g,'').slice(-10);
+      if(phone.length!==10){document.getElementById('nsAiLeadErr').textContent='Please sahi 10-digit WhatsApp number likhiye.';return;}
+      fetch('/api/ai-lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,phone:phone})}).catch(function(){});
+      try{localStorage.setItem('nsAiLead',phone);}catch(e){}
+      leadDone=true;box.remove();
+      add('Dhanyavaad'+(name?' '+name:'')+' 🙏 Ab apna sawal puchiye — Hindi, English ya Gujarati me, jawab usi bhasha me milega.',false);
+      input.focus();
+    });
+  }
   btn.addEventListener('click',function(){panel.classList.toggle('open');btn.style.display=panel.classList.contains('open')?'none':'flex';
-    if(!greeted){greeted=true;add('Hello 👋 Main Noorsky Visa ka AI assistant hun. Visa, passport ya documents ke baare me kuch bhi puchiye — Hindi, English ya Gujarati me, jawab usi bhasha me milega.',false);}
+    if(!greeted){greeted=true;if(leadDone){add('Hello 👋 Main Noorsky Visa ka AI assistant hun. Visa, passport ya documents ke baare me kuch bhi puchiye — Hindi, English ya Gujarati me, jawab usi bhasha me milega.',false);}else{showLeadForm();}}
     setTimeout(function(){input.focus();},150);});
   document.getElementById('nsAiClose').addEventListener('click',function(){panel.classList.remove('open');btn.style.display='flex';});
-  function ask(q){q=(q||'').trim();if(!q)return;add(q,true);history.push({role:'user',content:q});input.value='';
+  function ask(q){q=(q||'').trim();if(!q)return;if(!leadDone){add('Pehle upar apna naam aur WhatsApp number likhkar Start Chat dabayein 🙏',false);return;}add(q,true);history.push({role:'user',content:q});input.value='';
     var wait=add('…',false);
     fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history})})
     .then(function(r){return r.json();}).then(function(d){var reply=d.reply||'Please WhatsApp karein: +91 92271 77735';wait.textContent=reply;history.push({role:'assistant',content:reply});msgs.scrollTop=msgs.scrollHeight;})
