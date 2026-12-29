@@ -923,8 +923,8 @@ footer .copyright{font-size:.82rem;line-height:1.7}
 
 <section aria-label="Why clients trust Noorsky Visa">
   <div class="trust-stats">
-    <div class="stat-card"><div class="stat-num"><span data-count="110">0</span>+</div><div class="stat-label">Destinations Covered</div></div>
-    <div class="stat-card"><div class="stat-num"><span data-count="6">0</span></div><div class="stat-label">Visa &amp; Travel Services</div></div>
+    <div class="stat-card"><div class="stat-num"><span data-count="110">110</span>+</div><div class="stat-label">Destinations Covered</div></div>
+    <div class="stat-card"><div class="stat-num"><span data-count="6">6</span></div><div class="stat-label">Visa &amp; Travel Services</div></div>
     <div class="stat-card"><div class="stat-num">1:1</div><div class="stat-label">Personal Guidance</div></div>
     <div class="stat-card"><div class="stat-num">Surat</div><div class="stat-label">Local Office Support</div></div>
   </div>
@@ -1141,7 +1141,7 @@ function showSlide(i){
   $("heroLandmark").textContent = d.landmark;
   $("heroFlag").textContent = flagEmoji(d.code);
   $("heroCountry").textContent = d.name;
-  $("heroPrice").textContent = d.badge + " · ₹" + d.price.toLocaleString("en-IN");
+  $("heroPrice").textContent = d.badge + " · ₹" + (d.offer || d.price).toLocaleString("en-IN");
   $("heroKind").textContent = d.kind + " · Surat office";
   var swap = $("heroInfoSwap");
   swap.classList.remove("swap"); void swap.offsetWidth; swap.classList.add("swap");
@@ -1548,7 +1548,7 @@ fetch(SITE + "/api/destinations").then(function(r){ return r.json(); }).then(fun
     });
   });
   renderVisa();
-  if(typeof showHero === "function" && typeof heroIdx !== "undefined") showHero(heroIdx);
+  if(typeof showSlide === "function" && typeof heroIdx !== "undefined") showSlide(heroIdx);
 }).catch(function(){ /* baked prices stay */ });
 renderVisa();
 tagReveal(Array.prototype.slice.call(document.querySelectorAll(
