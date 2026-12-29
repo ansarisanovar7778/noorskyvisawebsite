@@ -667,7 +667,7 @@ footer .copyright{font-size:.82rem;line-height:1.7}
       <p class="hero-route-tag h-anim d2">✈️ From Surat to the World</p>
       <p class="hero-tagline h-anim d2">Your Visa Journey, Our Expert Guidance.</p>
       <p class="lead h-anim d2">Noorsky Visa is an independent visa consultant in Surat, Gujarat, offering USA, UK, Canada and Schengen tourist visa guidance, business and family visit visa assistance, passport support and travel services.</p>
-      <div class="hero-search h-anim d3"><span>🔍 Kahan jana hai? Country search karein…</span><a href="#destinations">Search</a></div>
+      <div class="hero-search h-anim d3"><input id="heroSearchInput" type="search" placeholder="🔍 Kahan jana hai? Country likhiye…" autocomplete="off" style="flex:1;border:none;outline:none;font-size:.95rem;color:#123;background:transparent;min-width:0"><button id="heroSearchBtn" type="button" style="background:#0057d9;color:#fff;font-weight:800;padding:12px 22px;border-radius:999px;border:none;cursor:pointer;font-size:.95rem">Search</button></div>
       <div class="hero-chips h-anim d3"><a href="#destinations">🇺🇸 USA</a><a href="#destinations">🇬🇧 UK</a><a href="#destinations">🇨🇦 Canada</a><a href="#destinations">🇦🇪 Dubai</a></div>
       <div class="hero-collage h-anim d4" id="heroCollage" aria-hidden="true"></div>
       <div class="hero-btns h-anim d3">
@@ -1254,6 +1254,8 @@ $("regionFilters").addEventListener("click",function(e){
   renderVisa();
 });
 $("visaSearch").addEventListener("input", renderVisa);
+(function(){var inp=$("heroSearchInput"),btn=$("heroSearchBtn");if(!inp||!btn)return;function go(){var q=inp.value.trim();var vs=$("visaSearch");if(vs){vs.value=q;vs.dispatchEvent(new Event("input",{bubbles:true}));}var dest=document.getElementById("destinations");if(dest)dest.scrollIntoView({behavior:"smooth"});}btn.addEventListener("click",go);inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();go();}});inp.addEventListener("input",function(){var vs=$("visaSearch");if(vs){vs.value=inp.value;vs.dispatchEvent(new Event("input",{bubbles:true}));}});})();
+
 $("noResultBtn").addEventListener("click", function(){
   var q = $("visaSearch").value.trim();
   window.open(waLink("Hello Noorsky Visa, please help with destination: " + (q || "my destination")), "_blank");
