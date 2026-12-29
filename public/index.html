@@ -121,23 +121,31 @@ nav.main a:hover::after{transform:scaleX(1)}
 .tickerCountry .flag{font-size:1.05rem;line-height:1}
 
 /* ===== hero: live copy + enquiry form, animated carousel ===== */
-.hero{position:relative;background:var(--navy);color:#fff;overflow:hidden}
+.hero{position:relative;background:linear-gradient(120deg,#000d2b,#002060 45%,#0057d9);color:#fff;overflow:hidden}
 .hero-slides{position:absolute;inset:0}
-.hero-slide{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
-.hero-slide.on{opacity:1}
+.hero-slide{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}.hero-slide.on{opacity:.28}
+.hero-slide.on{opacity:.28}
 .hero-slide img{width:100%;height:100%;object-fit:cover;transform:scale(1.06)}
 .hero-slide.on img{animation:kenBurns 7s ease-out both}
 @keyframes kenBurns{from{transform:scale(1.12)}to{transform:scale(1.03)}}
 .hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,16,48,.95) 0%,rgba(0,24,69,.86) 46%,rgba(0,24,69,.55) 78%,rgba(0,24,69,.62) 100%),linear-gradient(0deg,rgba(0,12,38,.9) 0%,transparent 42%)}
 .flight-svg{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
-.flight-line{fill:none;stroke:rgba(127,196,242,.7);stroke-width:2.2;stroke-dasharray:2 10;stroke-linecap:round;animation:dashMove 1.3s linear infinite}
+.flight-line{fill:none;stroke:#35b6ff;stroke-width:3.4;stroke-dasharray:9 9;stroke-linecap:round;animation:dashMove 1s linear infinite;filter:drop-shadow(0 0 7px rgba(53,182,255,.95))}
 @keyframes dashMove{to{stroke-dashoffset:-12}}
-.flight-plane{fill:#a8d8f8;filter:drop-shadow(0 4px 12px rgba(0,159,227,.7))}
+.hero-route-tag{font-weight:900;font-size:clamp(1.05rem,2.6vw,1.5rem);color:#35b6ff;margin:.35rem 0 0;text-shadow:0 0 18px rgba(53,182,255,.55)}
+.route-pins{position:absolute;inset:0;z-index:1;pointer-events:none;font-weight:800;font-size:.78rem;letter-spacing:.06em}
+.route-pins span{position:absolute;text-shadow:0 2px 10px rgba(0,0,0,.65);animation:pinPulse 2s ease-in-out infinite}
+.route-pins .rp-surat{left:4%;bottom:12%;color:#2ee06f}
+.route-pins .rp-dubai{left:47%;top:38%;color:#ffd34d;animation-delay:.5s}
+.route-pins .rp-usa{right:5%;top:11%;color:#ff8a8a;animation-delay:1s}
+@keyframes pinPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+@media(max-width:640px){.route-pins{font-size:.66rem}.route-pins .rp-dubai{left:44%;top:30%}}
+.flight-plane{fill:#ffffff;filter:drop-shadow(0 0 12px rgba(53,182,255,1))}
 .hero-in{position:relative;z-index:2;width:100%;max-width:1240px;margin:0 auto;padding:76px 24px 96px;display:grid;grid-template-columns:1.08fr .92fr;gap:54px;align-items:center}
 .hero .kicker{color:#9fd3f5}
 .hero .kicker::before{background:var(--sky)}
-.hero h1{color:#fff;font-size:clamp(2.8rem,6vw,4.8rem);font-weight:800;margin:16px 0 10px}
-.hero h1 em{font-style:normal;text-decoration:underline;text-decoration-color:var(--sky);text-decoration-thickness:5px;text-underline-offset:10px}
+.hero h1{color:#fff;font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.9rem,6vw,4.9rem);font-weight:700;line-height:1.08;margin:16px 0 10px}
+.hero h1 em{font-style:italic;color:#7fd0ff}
 .hero-tagline{color:#fff;font-size:clamp(1.25rem,2.4vw,1.7rem);font-weight:800;margin-bottom:16px}
 .hero p.lead{color:#d7e6f5;font-size:1.05rem;max-width:560px}
 .hero-btns{display:flex;gap:14px;flex-wrap:wrap;margin:30px 0 24px}
@@ -146,6 +154,24 @@ nav.main a:hover::after{transform:scaleX(1)}
 .h-anim{animation:fadeUp .9s cubic-bezier(.22,.61,.36,1) both}
 .d1{animation-delay:.12s}.d2{animation-delay:.26s}.d3{animation-delay:.4s}.d4{animation-delay:.54s}
 @keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.hero-search{margin-top:22px;background:#fff;border-radius:999px;padding:6px 6px 6px 20px;display:flex;align-items:center;gap:8px;box-shadow:0 16px 36px rgba(0,0,0,.3);max-width:560px}
+.hero-search span{color:#7a93b8;font-size:.95rem;flex:1}
+.hero-search a{background:#0057d9;color:#fff;font-weight:800;padding:12px 22px;border-radius:999px;text-decoration:none}
+.hero-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hero-chips a{border:1.5px solid rgba(255,255,255,.55);color:#fff;padding:7px 14px;border-radius:999px;font-size:.82rem;font-weight:700;text-decoration:none}
+.hero-chips a:hover{background:rgba(255,255,255,.16)}
+.hero-collage{position:relative;height:230px;margin-top:28px;max-width:560px}
+.hc-card{position:absolute;border:3px solid #fff;overflow:hidden;box-shadow:0 20px 44px rgba(0,0,0,.4);color:#fff}
+.hc-card img{width:100%;height:100%;object-fit:cover;display:block}
+.hc-card b{position:absolute;left:12px;bottom:10px;text-shadow:0 2px 10px rgba(0,0,0,.7);font-size:1rem}
+.hc-main{right:4px;top:0;width:172px;height:218px;border-radius:92px 92px 18px 18px}
+.hc-left{left:0;bottom:16px;width:150px;height:126px;border-radius:18px 18px 62px 18px}
+.hc-small{left:128px;bottom:0;width:112px;height:92px;border-radius:16px}
+.hc-badge{position:absolute;background:#fff;color:#002060;border-radius:14px;padding:8px 12px;font-size:.76rem;font-weight:800;box-shadow:0 12px 28px rgba(0,0,0,.3);z-index:3;animation:pinPulse 3.4s ease-in-out infinite}
+.hero-ticker{background:#009fe3;color:#fff;overflow:hidden;padding:10px 0}
+.hero-ticker div{display:flex;gap:30px;width:max-content;white-space:nowrap;font-weight:800;font-size:.86rem;animation:tickerMove 20s linear infinite}
+@keyframes tickerMove{to{transform:translateX(-50%)}}
+@media(max-width:640px){.hero-collage{height:215px}.hc-main{width:150px;height:202px}}
 .hero-featured{margin-top:36px;border-top:1px solid rgba(255,255,255,.22);padding-top:22px;max-width:560px}
 .hero-featured .landmark{font-size:.9rem;color:#cfe2f4}
 .hero-featured .country{display:flex;align-items:center;gap:12px;font-family:"Plus Jakarta Sans",sans-serif;font-size:1.7rem;font-weight:800;letter-spacing:-.02em;margin:2px 0 10px}
@@ -633,12 +659,17 @@ footer .copyright{font-size:.82rem;line-height:1.7}
       </animateMotion>
     </g>
   </svg>
+  <div class="route-pins" aria-hidden="true"><span class="rp-surat">📍 SURAT</span><span class="rp-dubai">📍 DUBAI</span><span class="rp-usa">📍 USA · UK · CANADA</span></div>
   <div class="hero-in">
     <div>
       <p class="kicker h-anim">Your journey starts with the right guidance</p>
       <h1 class="h-anim d1">Welcome to<br><em>Noorsky Visa</em></h1>
+      <p class="hero-route-tag h-anim d2">✈️ From Surat to the World</p>
       <p class="hero-tagline h-anim d2">Your Visa Journey, Our Expert Guidance.</p>
       <p class="lead h-anim d2">Noorsky Visa is an independent visa consultant in Surat, Gujarat, offering USA, UK, Canada and Schengen tourist visa guidance, business and family visit visa assistance, passport support and travel services.</p>
+      <div class="hero-search h-anim d3"><span>🔍 Kahan jana hai? Country search karein…</span><a href="#destinations">Search</a></div>
+      <div class="hero-chips h-anim d3"><a href="#destinations">🇺🇸 USA</a><a href="#destinations">🇬🇧 UK</a><a href="#destinations">🇨🇦 Canada</a><a href="#destinations">🇦🇪 Dubai</a></div>
+      <div class="hero-collage h-anim d4" id="heroCollage" aria-hidden="true"></div>
       <div class="hero-btns h-anim d3">
         <a class="btn btn-white" href="#leadForm">Start your enquiry ↗</a>
         <a class="btn btn-ghost" href="#services">Explore services</a>
@@ -696,6 +727,7 @@ footer .copyright{font-size:.82rem;line-height:1.7}
   </div>
 </div>
 
+<div class="hero-ticker" aria-hidden="true"><div><span>USA Visa ✈ UK Visa ✈ Canada Visa ✈ Schengen Visa ✈ Dubai Visa ✈ Passport Services ✈ Holiday Packages ✈</span><span>USA Visa ✈ UK Visa ✈ Canada Visa ✈ Schengen Visa ✈ Dubai Visa ✈ Passport Services ✈ Holiday Packages ✈</span></div></div>
 <!-- BLOG — same system as noorskyvisa.in -->
 <section class="blog" id="blog">
   <div class="wrap">
@@ -708,7 +740,6 @@ footer .copyright{font-size:.82rem;line-height:1.7}
     <p class="blog-more"><a class="btn btn-navy" href="/blog" data-blog-link>View all articles →</a></p>
   </div>
 </section>
-
 <!-- CTA -->
 <section style="padding-top:8px">
   <div class="wrap">
@@ -1119,6 +1150,7 @@ var heroIdx = 0, heroTimer = null;
 $("heroSlides").innerHTML = heroSlides.map(function(d,i){
   return '<div class="hero-slide'+(i===0?" on":"")+'"><img src="'+d.img+'" alt="" '+(i===0?'fetchpriority="high"':'loading="lazy"')+'></div>';
 }).join("");
+(function(){var hc=$("heroCollage");if(!hc||!heroSlides.length)return;var picks=[heroSlides[0],heroSlides[1]||heroSlides[0],heroSlides[3]||heroSlides[0]];var cls=["hc-main","hc-left","hc-small"];hc.innerHTML=picks.map(function(d,i){return '<div class="hc-card '+cls[i]+'"><img src="'+d.img+'" alt="" loading="lazy"><b>'+d.name+'</b></div>';}).join("")+'<span class="hc-badge" style="left:4px;top:4px">⭐ Rated 4.8 on Google</span><span class="hc-badge" style="right:0;bottom:44px">📄 Document Support</span><span class="hc-badge" style="left:104px;top:48px">🌍 110+ Destinations</span>';})();
 $("heroProgress").innerHTML = heroSlides.map(function(d,i){
   return '<button type="button" data-slide="'+i+'" aria-label="Show '+d.name+'"><span class="fill"></span></button>';
 }).join("");
