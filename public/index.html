@@ -157,6 +157,17 @@ nav.main a:hover::after{transform:scaleX(1)}
 .hero-search{margin-top:22px;background:#fff;border-radius:999px;padding:6px 6px 6px 20px;display:flex;align-items:center;gap:8px;box-shadow:0 16px 36px rgba(0,0,0,.3);max-width:560px}
 .hero-search span{color:#7a93b8;font-size:.95rem;flex:1}
 .hero-search a{background:#0057d9;color:#fff;font-weight:800;padding:12px 22px;border-radius:999px;text-decoration:none}
+.appt-cards{display:grid;gap:12px;margin-top:22px;max-width:560px}
+.appt-card{display:flex;align-items:center;gap:13px;border-radius:20px;padding:16px 17px;color:#fff;text-decoration:none;border:1.5px solid rgba(255,255,255,.55);box-shadow:0 14px 34px rgba(0,0,0,.35);transition:transform .2s ease}
+.appt-card:hover{transform:translateY(-3px)}
+.appt-usa{background:linear-gradient(120deg,#8f1d2c,#002060 72%)}
+.appt-vfs{background:linear-gradient(120deg,#0057d9,#001233 78%);border-color:rgba(127,208,255,.7)}
+.appt-flag{font-size:2.2rem;line-height:1}
+.appt-card b{font-size:1.1rem;display:block}
+.appt-card small{color:#d7e9ff;font-size:.83rem}
+.appt-pill{margin-left:auto;font-weight:900;font-size:.7rem;padding:7px 10px;border-radius:999px;white-space:nowrap}
+.appt-pill-green{background:#2ee06f;color:#043d1c}
+.appt-pill-blue{background:#35b6ff;color:#002060}
 .hero-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .hero-chips a{background:#009fe3;border:1.5px solid #009fe3;color:#fff;padding:7px 14px;border-radius:999px;font-size:.82rem;font-weight:700;text-decoration:none}
 .hero-chips a:hover{background:rgba(255,255,255,.16)}
@@ -667,7 +678,10 @@ footer .copyright{font-size:.82rem;line-height:1.7}
       <p class="hero-route-tag h-anim d2">✈️ From Surat to the World</p>
       <p class="hero-tagline h-anim d2">Your Visa Journey, Our Expert Guidance.</p>
       <p class="lead h-anim d2">Noorsky Visa is an independent visa consultant in Surat, Gujarat, offering USA, UK, Canada and Schengen tourist visa guidance, business and family visit visa assistance, passport support and travel services.</p>
-      <div class="hero-search h-anim d3"><input id="heroSearchInput" type="search" placeholder="🔍 Kahan jana hai? Country likhiye…" autocomplete="off" style="flex:1;border:none;outline:none;font-size:.95rem;color:#123;background:transparent;min-width:0"><button id="heroSearchBtn" type="button" style="background:#0057d9;color:#fff;font-weight:800;padding:12px 22px;border-radius:999px;border:none;cursor:pointer;font-size:.95rem">Search</button></div>
+      <div class="appt-cards h-anim d3">
+        <a class="appt-card appt-usa" href="https://wa.me/919227177735?text=Hello%20Noorsky%20Visa%2C%20mujhe%20USA%20visa%20appointment%20ki%20jaankari%20chahiye." target="_blank" rel="noopener"><span class="appt-flag">🇺🇸</span><span><b>USA Visa Appointments</b><small>F1 Student • B1/B2 Tourist &amp; Business</small></span><span class="appt-pill appt-pill-green">● SLOTS OPEN</span></a>
+        <a class="appt-card appt-vfs" href="https://wa.me/919227177735?text=Hello%20Noorsky%20Visa%2C%20mujhe%20VFS%20appointment%20ki%20jaankari%20chahiye." target="_blank" rel="noopener"><span class="appt-flag">🌍</span><span><b>VFS Appointments</b><small>UK • Canada • Schengen • Dubai &amp; More</small></span><span class="appt-pill appt-pill-blue">● BOOK NOW</span></a>
+      </div>
       <div class="hero-chips h-anim d3"><a href="#destinations">🇺🇸 USA</a><a href="#destinations">🇬🇧 UK</a><a href="#destinations">🇨🇦 Canada</a><a href="#destinations">🇦🇪 Dubai</a></div>
       <div class="hero-collage h-anim d4" id="heroCollage" aria-hidden="true"></div>
       <div class="hero-btns h-anim d3">
