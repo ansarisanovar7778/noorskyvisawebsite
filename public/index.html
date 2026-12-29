@@ -1494,7 +1494,7 @@ fetch(SITE + "/api/prices").then(function(r){ return r.json(); }).then(function(
     var arrival = type === "arrival";
     $("nsOfferFlag").textContent = flag;
     $("nsOfferTitle").textContent = name + " · " + (arrival ? (name === "Hong Kong" ? "Pre-arrival registration" : "Arrival card") : "Visa / travel authorization");
-    $("nsOfferPrice").textContent = arrival ? "Govt ₹0 + Service ₹49" : "Visa fee on enquiry + ₹3,000 service";
+    $("nsOfferPrice").textContent = arrival ? "Govt ₹0 + Service ₹99" : "Visa fee on enquiry + ₹3,000 service";
     $("nsOfferNote").textContent = "Eligibility & rules apply. Registration is not a visa.";
     $("nsOfferLink").href = waLink("Hello Noorsky Visa, please confirm eligibility and total charges for " + name + ".");
     box.hidden = false;
