@@ -712,7 +712,7 @@ footer .copyright{font-size:.82rem;line-height:1.7}
       <h2>Get Free Visa Guidance</h2>
       <p>Fill this quick form — it takes just <b>30 seconds</b>. Our team will reply to you on WhatsApp.</p>
       <div class="field"><label for="leadName">Full name *</label><input name="name" id="leadName" required placeholder="Your name" autocomplete="name"></div>
-      <div class="field"><label for="leadPhone">WhatsApp number *</label><input name="phone" id="leadPhone" type="tel" required placeholder="Your WhatsApp number" autocomplete="tel"></div>
+      <div class="field"><label for="leadPhone">WhatsApp number *</label><input name="phone" id="leadPhone" type="tel" required inputmode="numeric" pattern="[0-9+ ]{10,15}" title="Please enter a valid 10-digit WhatsApp number" placeholder="Your 10-digit WhatsApp number" autocomplete="tel"></div>
       <div class="field"><label for="leadEmail">Email</label><input name="email" id="leadEmail" type="email" placeholder="you@example.com" autocomplete="email"></div>
       <div class="field"><label for="leadDestination">Destination / Country</label><select name="destination" id="leadDestination"><option value="">Select country</option></select></div>
       <div class="field"><label for="leadService">Service required *</label>
@@ -795,7 +795,7 @@ footer .copyright{font-size:.82rem;line-height:1.7}
     </div>
     <div class="filters" id="regionFilters" role="group" aria-label="Filter featured destinations by region"></div>
     <div class="visaSearch">
-      <label for="visaSearch">Search 76+ countries and destinations</label>
+      <label for="visaSearch">Search 110+ countries and destinations</label>
       <div class="search-box">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
         <input id="visaSearch" type="search" placeholder="Search country e.g. Canada, Japan, USA" autocomplete="off">
@@ -1336,6 +1336,8 @@ function enquiryText(){
 }
 $("leadForm").addEventListener("submit", function(e){
   e.preventDefault();
+  var ph=$("leadPhone").value.replace(/[^0-9]/g,"").slice(-10);
+  if(ph.length!==10){$("leadPhone").setCustomValidity("Please enter a valid 10-digit WhatsApp number");$("leadPhone").reportValidity();$("leadPhone").setCustomValidity("");return;}
   if(!e.currentTarget.reportValidity()) return;
   window.open(waLink(enquiryText()), "_blank");
 });
