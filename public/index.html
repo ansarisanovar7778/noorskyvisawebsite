@@ -1773,6 +1773,21 @@ setTimeout(function(){
   var div=document.createElement("div"); div.id="festBanner"; div.style.backgroundImage=hit[4];
   div.innerHTML=conf+'<div class="fest-title">'+hit[2].replace("{Y}",year)+'</div><div class="fest-sub">'+hit[3]+'</div><button id="festClose" aria-label="Close">✕</button>';
   document.body.insertBefore(div, document.body.firstChild);
+  // Full-page celebration overlay (watermark style, scroll ke saath bhi dikhta hai)
+  var ov=document.createElement("div"); ov.id="festOverlay";
+  ov.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:9998;overflow:hidden";
+  var shapes=["🎉","✨","🎊","⭐","🪔"], pieces="";
+  for(var k=0;k<26;k++){
+    var left=(k*37)%100, delay=(k*0.7)%9, dur=7+(k%5)*1.6, size=14+(k%4)*6;
+    if(k%2===0){ pieces+='<span style="position:absolute;top:-40px;left:'+left+'%;font-size:'+size+'px;opacity:.75;animation:festFallFull '+dur+'s linear '+delay+'s infinite">'+shapes[k%5]+'</span>'; }
+    else { pieces+='<span style="position:absolute;top:-20px;left:'+left+'%;width:8px;height:12px;border-radius:2px;background:'+colors[k%5]+';opacity:.8;animation:festFallFull '+dur+'s linear '+delay+'s infinite"></span>'; }
+  }
+  ov.innerHTML=pieces;
+  var st=document.createElement("style");
+  st.textContent="@keyframes festFallFull{0%{transform:translateY(-40px) rotate(0)}100%{transform:translateY(110vh) rotate(540deg)}} @media (prefers-reduced-motion:reduce){#festOverlay{display:none}}";
+  document.head.appendChild(st);
+  document.body.appendChild(ov);
+  setTimeout(function(){ov.remove()},45000);
   document.getElementById("festClose").onclick=function(){div.remove();sessionStorage.setItem("festClosed",today)};
 })();
 </script>
